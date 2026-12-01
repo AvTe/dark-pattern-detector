@@ -62,6 +62,8 @@ backend/            FastAPI service
   app/              application code (models, schemas, routers)
   admin/            admin review interface
   tests/
+  Dockerfile
+docker-compose.yml  Postgres + API
 demo-site/          local test pages containing each dark pattern
 docs/               architecture, API docs, screenshots
 ```
@@ -70,19 +72,26 @@ docs/               architecture, API docs, screenshots
 
 - **Extension:** HTML, CSS, JavaScript, Chrome Manifest V3
 - **Backend:** Python, FastAPI, SQLAlchemy
-- **Database:** PostgreSQL (hosted); SQLite supported for local development via `DATABASE_URL`
+- **Database:** PostgreSQL 16 (Docker container via `docker-compose`)
 - **Detection:** rule-based engine with data-driven weights
 - **LLM (optional):** Groq API for human-readable explanations
 
 ## Setup
 
-_TBD — backend install, environment variables, loading the unpacked extension, running the demo site._
+Prerequisites: Docker Desktop, Google Chrome.
+
+```bash
+cp backend/.env.example backend/.env   # set ADMIN_API_KEY, optional GROQ_API_KEY
+docker compose up --build              # Postgres on :5432, API on :8000
+```
+
+_TBD — loading the unpacked extension, running the demo site._
 
 Environment variables (see `backend/.env.example`):
 
 | Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | PostgreSQL connection string (or `sqlite:///./dev.db` locally) |
+| `DATABASE_URL` | PostgreSQL connection string (set automatically inside docker-compose) |
 | `ADMIN_API_KEY` | Protects admin endpoints |
 | `GROQ_API_KEY` | Optional — enables LLM explanations |
 
