@@ -16,12 +16,15 @@ services:
       retries: 10
 
   api:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     env_file:
       - path: ./backend/.env
         required: false
     environment:
       DATABASE_URL: postgresql+psycopg://darkpattern:darkpattern@db:5432/darkpattern
+      STATIC_ROOT: /srv
     ports:
       - "8000:8000"
     depends_on:

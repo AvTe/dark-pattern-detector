@@ -1,0 +1,99 @@
+/* Design tokens — canonical copy. Mirror verbatim to extension/styles/tokens.css.
+   Token NAMES are fixed by docs/CONTRACT.md; values are owned by the designer. */
+
+@font-face {
+  font-family: "Manrope";
+  src: url("./fonts/Manrope-Variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0a0c;
+  --surface: #131316;
+  --surface-2: #1b1b20;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #f4f4f5;
+  --text-muted: #8d8d97;
+  --accent: #7c5cff;
+  --accent-contrast: #ffffff;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --cat-fake_urgency: #ff7a59;
+  --cat-scarcity: #fbbf24;
+  --cat-confirmshaming: #f472b6;
+  --cat-hidden_costs: #38bdf8;
+  --cat-forced_action: #a78bfa;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --focus-ring: 0 0 0 3px rgba(124, 92, 255, 0.45);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --surface-2: #f0f0ee;
+    --border: rgba(10, 10, 12, 0.08);
+    --text: #111114;
+    --text-muted: #6b6b75;
+    --accent: #6a48f5;
+    --accent-contrast: #ffffff;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --cat-fake_urgency: #e8573a;
+    --cat-scarcity: #d99a06;
+    --cat-confirmshaming: #db2777;
+    --cat-hidden_costs: #0284c7;
+    --cat-forced_action: #7c3aed;
+    --shadow-sm: 0 1px 2px rgba(16, 16, 20, 0.06);
+    --shadow-md: 0 8px 24px rgba(16, 16, 20, 0.08);
+    --focus-ring: 0 0 0 3px rgba(106, 72, 245, 0.3);
+  }
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --surface-2: #f0f0ee;
+  --border: rgba(10, 10, 12, 0.08);
+  --text: #111114;
+  --text-muted: #6b6b75;
+  --accent: #6a48f5;
+  --accent-contrast: #ffffff;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --cat-fake_urgency: #e8573a;
+  --cat-scarcity: #d99a06;
+  --cat-confirmshaming: #db2777;
+  --cat-hidden_costs: #0284c7;
+  --cat-forced_action: #7c3aed;
+  --shadow-sm: 0 1px 2px rgba(16, 16, 20, 0.06);
+  --shadow-md: 0 8px 24px rgba(16, 16, 20, 0.08);
+  --focus-ring: 0 0 0 3px rgba(106, 72, 245, 0.3);
+}
