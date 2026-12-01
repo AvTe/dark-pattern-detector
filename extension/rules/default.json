@@ -59,7 +59,7 @@
     {
       "id": "fake_urgency.dont_miss_out",
       "category": "fake_urgency",
-      "pattern": "\\bdon['\u2019]?t\\s+miss\\s+(out|this)\\b",
+      "pattern": "\\bdon['’]?t\\s+miss\\s+(out|this)\\b",
       "weight": 0.55,
       "reason": "Fear-of-missing-out wording that rushes the purchase.",
       "enabled": true,
@@ -149,7 +149,7 @@
     {
       "id": "scarcity.in_carts",
       "category": "scarcity",
-      "pattern": "\\bin\\s+\\d+\\s+(other\\s+)?(people['\u2019]?s?\\s+)?(carts|baskets)\\b",
+      "pattern": "\\bin\\s+\\d+\\s+(other\\s+)?(people['’]?s?\\s+)?(carts|baskets)\\b",
       "weight": 0.7,
       "reason": "Claims other shoppers are about to buy it to create competition.",
       "enabled": true,
@@ -185,7 +185,7 @@
     {
       "id": "confirmshaming.no_thanks_i_dont",
       "category": "confirmshaming",
-      "pattern": "\\bno,?\\s+thanks?\\b.{0,30}\\bI\\s+(don['\u2019]?t|do\\s+not)\\s+(like|want|need|care|enjoy)\\b",
+      "pattern": "\\bno,?\\s+thanks?\\b.{0,30}\\bI\\s+(don['’]?t|do\\s+not)\\s+(like|want|need|care|enjoy)\\b",
       "weight": 0.85,
       "reason": "The decline option is worded to make you feel foolish for saying no.",
       "enabled": true,
@@ -194,7 +194,7 @@
     {
       "id": "confirmshaming.dont_want_savings",
       "category": "confirmshaming",
-      "pattern": "\\bI\\s+(don['\u2019]?t|do\\s+not)\\s+(like|want|need|care\\s+about)\\s+(saving|savings|discounts?|deals?|free\\s+\\w+|money|a\\s+bargain|rewards)",
+      "pattern": "\\bI\\s+(don['’]?t|do\\s+not)\\s+(like|want|need|care\\s+about)\\s+(saving|savings|discounts?|deals?|free\\s+\\w+|money|a\\s+bargain|rewards)",
       "weight": 0.8,
       "reason": "Shames you for declining by implying you don't care about saving money.",
       "enabled": true,
@@ -212,7 +212,7 @@
     {
       "id": "confirmshaming.dont_care_about",
       "category": "confirmshaming",
-      "pattern": "\\bI\\s+(don['\u2019]?t|do\\s+not)\\s+care\\s+about\\s+(my\\s+)?(health|security|privacy|safety|family|style|quality|looking\\s+good)\\b",
+      "pattern": "\\bI\\s+(don['’]?t|do\\s+not)\\s+care\\s+about\\s+(my\\s+)?(health|security|privacy|safety|family|style|quality|looking\\s+good)\\b",
       "weight": 0.8,
       "reason": "Guilt-trips you into accepting by implying you don't care about yourself.",
       "enabled": true,
@@ -221,7 +221,7 @@
     {
       "id": "confirmshaming.happy_to_pay_more",
       "category": "confirmshaming",
-      "pattern": "\\bI['\u2019]?m\\s+(happy|fine|ok|okay)\\s+(paying|to\\s+pay)\\s+more\\b",
+      "pattern": "\\bI['’]?m\\s+(happy|fine|ok|okay)\\s+(paying|to\\s+pay)\\s+more\\b",
       "weight": 0.75,
       "reason": "The decline option mocks you for paying more.",
       "enabled": true,
@@ -350,6 +350,33 @@
       "pattern": "\\b(subscribe|join\\s+our\\s+newsletter|accept\\s+(all\\s+)?cookies)\\s+to\\s+(continue|proceed|access|read|view|unlock)\\b",
       "weight": 0.7,
       "reason": "Requires an unrelated action (subscribing, accepting) to continue.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "hidden_costs.packaging_fee",
+      "category": "hidden_costs",
+      "pattern": "\\b(secured\\s+)?(packaging|packing|protect\\s+promise)\\s+(fee|charge)s?\\b",
+      "weight": 0.65,
+      "reason": "A packaging or protection fee added on top of the listed price.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.ends_in_hours",
+      "category": "fake_urgency",
+      "pattern": "\\b(ends?|expires?|left)\\s+in\\s+\\d{1,2}\\s*(h|hrs?|hours?)\\s*:?\\s*\\d{1,2}\\s*(m|mins?|minutes?)\\b",
+      "weight": 0.75,
+      "reason": "Countdown deadline (hours/minutes) pushing an immediate decision.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.bought_in_past",
+      "category": "scarcity",
+      "pattern": "\\b\\d[\\d,.]*\\s*k?\\+?\\s+(people\\s+)?bought\\s+(this\\s+)?in\\s+(the\\s+)?(past|last)\\s+(hour|day|week|month)\\b",
+      "weight": 0.6,
+      "reason": "Popularity counter used to create pressure that the item will sell out.",
       "enabled": true,
       "source": "seed"
     }
