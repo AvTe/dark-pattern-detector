@@ -186,6 +186,12 @@ textarea {
   margin-top: var(--space-1);
 }
 
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .section-title {
   font-size: var(--text-xs, 12px);
   font-weight: var(--weight-semibold, 650);

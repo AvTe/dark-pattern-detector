@@ -18,7 +18,7 @@
     hidden_costs: { label: "Hidden Costs", color: "#3aa6ea" },
     forced_action: { label: "Forced Action", color: "#8460ea" },
   };
-  const ACCENT = "#7c5cff";
+  const ACCENT = "#7857fb";
   const HOST_TAG = "dpd-root";
 
   const MAX_VISITED = 20000; // elements walked
@@ -416,7 +416,7 @@
   const OVERLAY_CSS = `
     :host { all: initial; }
     .layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      font-family: "DPD Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     .box { position: absolute; box-sizing: border-box; border: 2px solid var(--c); border-radius: 6px;
       background: color-mix(in srgb, var(--c) 7%, transparent); pointer-events: none; }
     .tags { position: absolute; right: 6px; top: 0; transform: translateY(-60%); display: flex; gap: 4px; }
@@ -446,8 +446,25 @@
       box-shadow: 0 12px 32px rgba(0,0,0,0.45); pointer-events: none; max-width: 80vw; }
   `;
 
+  // @font-face inside a shadow root is ignored by Chrome, so the bundled Manrope is registered on the
+  // page's FontFaceSet under a private family name. If the page blocks it, the system font stack is used.
+  let overlayFontRequested = false;
+  function loadOverlayFont() {
+    if (overlayFontRequested || !document.fonts || typeof FontFace !== "function") return;
+    overlayFontRequested = true;
+    try {
+      const url = chrome.runtime.getURL("fonts/Manrope-Variable.woff2");
+      const face = new FontFace("DPD Manrope", `url("${url}") format("woff2")`, { weight: "200 800" });
+      document.fonts.add(face);
+      face.load().catch(() => {});
+    } catch {
+      /* runtime unavailable or font blocked: keep the fallback stack */
+    }
+  }
+
   function ensureUI() {
     if (state.ui && state.ui.host.isConnected) return state.ui;
+    loadOverlayFont();
     const host = document.createElement(HOST_TAG);
     host.setAttribute(
       "style",

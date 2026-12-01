@@ -32,6 +32,10 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="ignore", str_strip_whitespace=True)
 
 
+# Page URLs are stored and later rendered as links in the admin UI: only http(s) is accepted.
+PageUrl = Annotated[str, Field(min_length=1, max_length=MAX_URL, pattern=r"^[hH][tT][tT][pP][sS]?://\S+$")]
+
+
 # ---------- scans ----------
 
 
@@ -63,7 +67,7 @@ class ScanDetectionIn(_Strict):
 
 
 class ScanIn(_Strict):
-    url: Annotated[str, Field(min_length=1, max_length=MAX_URL)]
+    url: PageUrl
     page_title: str = ""
     ruleset_version: Annotated[int, Field(ge=0)] | None = None
     install_id: Annotated[str, Field(min_length=1, max_length=100)]
@@ -83,7 +87,7 @@ class FeedbackIn(_Strict):
     type: FeedbackType
     category: Category | None = None
     suggested_category: Category | None = None
-    url: Annotated[str, Field(min_length=1, max_length=MAX_URL)]
+    url: PageUrl
     text: Annotated[str, Field(max_length=MAX_TEXT)]
     selector: Annotated[str, Field(max_length=MAX_SELECTOR)] | None = None
     comment: Annotated[str, Field(max_length=MAX_COMMENT)] | None = None

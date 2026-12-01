@@ -149,6 +149,10 @@ function startHealth() {
   healthTimer = setInterval(() => { checkHealth(); refreshShell(); }, 30000);
 }
 
+// Any request that can't reach the server re-checks health right away, so the
+// top-bar status doesn't keep saying "online" until the next 30 s poll.
+window.addEventListener("api:unreachable", () => { if (lastHealthOk !== false) checkHealth(); });
+
 /* ---------- sidebar (mobile) ---------- */
 function openSidebar() {
   $("sidebar").classList.add("is-open");

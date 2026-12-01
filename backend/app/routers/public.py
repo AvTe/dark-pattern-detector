@@ -7,7 +7,7 @@ from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
-from sqlalchemy import func, select, text
+from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from .. import groq_client
@@ -127,10 +127,13 @@ def create_feedback(body: FeedbackIn, db: Session = Depends(get_db)):
         Feedback.type == body.type,
         Feedback.created_at >= now - DUPLICATE_WINDOW,
     )
+    # Each popup open creates a new scan (new detection ids), so the same element on the same page
+    # must also count as a duplicate — not only the same detection id.
+    same_element = and_(func.lower(Feedback.text) == text_norm.lower(), Feedback.url == body.url)
     if detection_id and body.type != "missed":
-        dup_query = dup_query.where(Feedback.detection_id == detection_id)
+        dup_query = dup_query.where(or_(Feedback.detection_id == detection_id, same_element))
     else:
-        dup_query = dup_query.where(func.lower(Feedback.text) == text_norm.lower())
+        dup_query = dup_query.where(same_element)
     if db.scalar(dup_query.limit(1)):
         raise HTTPException(status_code=409, detail="You already sent this feedback in the last 24 hours.")
 

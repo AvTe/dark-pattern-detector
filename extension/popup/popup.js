@@ -6,7 +6,10 @@ import { CATEGORIES, categoryLabel } from "../lib/categories.js";
 
 const $ = (sel) => document.querySelector(sel);
 const PICK_KEY = "dpdPendingPick";
-const FEEDBACK_KEY = "dpdFeedbackDone"; // session: serverDetectionId -> { type, message }
+const FEEDBACK_KEY = "dpdFeedbackDone"; // local: page url|category|selector -> { type, message, ts }
+const FEEDBACK_TTL_MS = 24 * 60 * 60 * 1000; // matches the server's 24 h duplicate window
+// Stable across rescans (server detection ids change on every popup open; timer text changes every second).
+const doneKey = (d) => `${ctx.scan ? ctx.scan.url : ""}|${d.category}|${d.selector}`;
 const PICK_MAX_AGE_MS = 60 * 60 * 1000;
 
 const RISK_LABEL = { none: "No risk", low: "Low risk", medium: "Medium risk", high: "High risk" };
@@ -81,6 +84,7 @@ const ICON = {
   alert: ["M12 8v5", "M12 16.5v.5", "M10.3 3.9L2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"],
   plus: ["M12 5v14", "M5 12h14"],
   close: ["M6 6l12 12", "M18 6L6 18"],
+  refresh: ["M20 11a8 8 0 1 0-2.3 5.7", "M20 5v6h-6"],
 };
 
 // ---------------------------------------------------------------------------
@@ -234,10 +238,27 @@ function renderMain() {
         { class: "section-head" },
         h("h2", { class: "section-title" }, "Detections"),
         h(
-          "button",
-          { type: "button", class: "btn btn-ghost", id: "report-btn", onclick: startPick },
-          svgIcon(ICON.plus, 14),
-          "Report missed pattern"
+          "div",
+          { class: "section-actions" },
+          h(
+            "button",
+            {
+              type: "button",
+              class: "icon-btn",
+              id: "rescan-btn",
+              onclick: rescan,
+              disabled: ctx.rescanning || null,
+              "aria-label": ctx.rescanning ? "Scanning page" : "Rescan page",
+              title: "Rescan — picks up popups or products that loaded after the first scan",
+            },
+            svgIcon(ICON.refresh, 14)
+          ),
+          h(
+            "button",
+            { type: "button", class: "btn btn-ghost", id: "report-btn", onclick: startPick },
+            svgIcon(ICON.plus, 14),
+            "Report missed pattern"
+          )
         )
       )
     );
@@ -316,7 +337,7 @@ function feedbackBlockReason(d) {
 function renderItem(d) {
   const st = itemState(d.client_id);
   const serverId = ctx.serverIds[d.client_id];
-  const done = serverId ? ctx.feedbackDone[serverId] : null;
+  const done = ctx.feedbackDone[doneKey(d)] || null;
   const blocked = feedbackBlockReason(d);
   const canFeedback = !blocked && !done && !st.busy;
   const pct = Math.round(d.confidence * 100);
@@ -494,21 +515,21 @@ async function sendFeedback(d, type, suggested = null) {
     });
     const message =
       type === "wrong_category" ? `Thanks — suggested “${categoryLabel(suggested)}” instead.` : FEEDBACK_DONE_MSG[type];
-    await markDone(serverId, type, message);
+    await markDone(d, type, message);
   } catch (e) {
-    if (e.status === 409) await markDone(serverId, type, e.message);
+    if (e.status === 409) await markDone(d, type, e.message);
     else st.fbError = e.message || "Something went wrong.";
   } finally {
     st.busy = false;
-    if (ctx.feedbackDone[serverId]) st.wrongOpen = false;
+    if (ctx.feedbackDone[doneKey(d)]) st.wrongOpen = false;
     updateItem(d, "main");
   }
 }
 
-async function markDone(serverId, type, message) {
-  ctx.feedbackDone[serverId] = { type, message };
+async function markDone(d, type, message) {
+  ctx.feedbackDone[doneKey(d)] = { type, message, ts: Date.now() };
   try {
-    await chrome.storage.session.set({ [FEEDBACK_KEY]: ctx.feedbackDone });
+    await chrome.storage.local.set({ [FEEDBACK_KEY]: ctx.feedbackDone });
   } catch {
     /* session storage unavailable */
   }
@@ -808,12 +829,15 @@ async function init() {
     getInstallId(),
     chrome.tabs.query({ active: true, currentWindow: true }),
     loadPendingPick(),
-    chrome.storage.session.get(FEEDBACK_KEY).catch(() => ({})),
+    chrome.storage.local.get(FEEDBACK_KEY).catch(() => ({})),
   ]);
   ctx.installId = installId;
   ctx.tab = tabs[0] || null;
   ctx.pick = pick;
-  ctx.feedbackDone = (fbStore && fbStore[FEEDBACK_KEY]) || {};
+  const cutoff = Date.now() - FEEDBACK_TTL_MS;
+  ctx.feedbackDone = Object.fromEntries(
+    Object.entries((fbStore && fbStore[FEEDBACK_KEY]) || {}).filter(([, v]) => v && v.ts > cutoff)
+  );
 
   const rules = await loadRuleset();
   ctx.ruleset = rules.ruleset;
@@ -827,6 +851,11 @@ async function init() {
     return;
   }
 
+  await scanTab();
+}
+
+// Scans the active tab, renders the result and registers it with the server.
+async function scanTab() {
   try {
     await ensureInjected(ctx.tab.id);
     const res = await sendToTab({ type: "dpd:scan", ruleset: ctx.ruleset, highlights: ctx.settings.highlights });
@@ -848,6 +877,23 @@ async function init() {
 
   renderMain();
   await syncScan();
+}
+
+async function rescan() {
+  if (ctx.rescanning) return;
+  ctx.rescanning = true;
+  renderMain();
+  // Client ids are reassigned by a new scan: drop per-item UI state and server id mapping.
+  ctx.ui = {};
+  ctx.serverIds = {};
+  ctx.syncState = "idle";
+  ctx.scanError = null;
+  try {
+    await scanTab();
+  } finally {
+    ctx.rescanning = false;
+    renderMain();
+  }
 }
 
 init().catch((e) => {

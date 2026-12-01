@@ -171,3 +171,23 @@ def test_explain_with_key(client, monkeypatch):
     r = client.post("/api/explain", json={"category": "scarcity", "text": "Only 2 left", "reason": "x"})
     assert r.status_code == 502 and "Invalid API Key" in r.json()["detail"]
     assert client.post("/api/explain", json={"category": "bad", "text": "t"}).status_code == 422
+
+
+def test_duplicate_detected_across_rescans_of_same_page(client):
+    # Reopening the popup rescans the page: same element, new detection id.
+    first = make_scan(client)["detections"][0]["id"]
+    second = make_scan(client)["detections"][0]["id"]
+    assert first != second
+    assert fb(client, detection_id=first).status_code == 201
+    r = fb(client, detection_id=second)
+    assert r.status_code == 409
+    # Same text on a different page is separate feedback.
+    assert fb(client, url="http://localhost:8000/demo/product.html").status_code == 201
+
+
+def test_non_http_urls_rejected(client):
+    for bad in ("javascript:alert(1)", "data:text/html,hi", "file:///etc/passwd"):
+        assert fb(client, url=bad).status_code == 422
+        r = client.post("/api/scans", json={"url": bad, "install_id": "i", "detections": []})
+        assert r.status_code == 422
+    assert fb(client, url="HTTPS://example.com/x").status_code == 201

@@ -51,6 +51,7 @@ export async function request(path, { method = "GET", body, admin = false, query
   try {
     res = await fetch(url, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
   } catch {
+    window.dispatchEvent(new CustomEvent("api:unreachable"));
     throw new ApiError(0, "Can't reach the API. Check that the server is running.");
   }
 
