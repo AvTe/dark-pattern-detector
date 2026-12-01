@@ -52,7 +52,7 @@
   };
 
   const norm = (t) => S.normalizeText(t);
-  const meaningful = (t) => t.length >= 3 && /[a-z]/i.test(t);
+  const meaningful = (t) => t.length >= 3 && (/[a-z]/i.test(t) || /\d{1,2}\s*:\s*\d{2}/.test(t));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const prefersReducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -274,7 +274,11 @@
       }
     }
 
-    await applyTimerBoosts(kept.filter((d) => d.category === "fake_urgency"));
+    const urgency = kept.filter((d) => d.category === "fake_urgency");
+    const standalone = standaloneTimers(candidates, urgency);
+    await applyTimerBoosts(urgency, standalone);
+    // Bare countdowns (no urgency wording) count only if they really ticked down while sampled.
+    for (const d of standalone) if (d.ticked && kept.length < MAX_DETECTIONS) kept.push(d);
 
     state.detections = kept.map((d, i) => {
       const bonus = d.boosts.reduce((s, b) => s + b.amount, 0);
@@ -305,13 +309,44 @@
     };
   }
 
-  async function applyTimerBoosts(urgency) {
+  // A short element that is essentially just a countdown (e.g. "00h : 16m : 37s", "02:15:09").
+  const STANDALONE_TIMER_RE =
+    /^\D{0,16}(\d{1,2}\s*:\s*\d{2}\s*:\s*\d{2}|\d{1,3}\s*h\w*\s*:?\s*\d{1,2}\s*m\w*(\s*:?\s*\d{1,2}\s*s\w*)?|\d{1,2}\s*m\w*\s*:?\s*\d{1,2}\s*s\w*)\D{0,16}$/i;
+
+  function standaloneTimers(candidates, urgency) {
+    const found = candidates.filter(
+      (c) =>
+        c.text.length <= 48 &&
+        STANDALONE_TIMER_RE.test(c.text) &&
+        !urgency.some((d) => d.el === c.el || d.el.contains(c.el) || c.el.contains(d.el))
+    );
+    return found
+      .filter((c) => !found.some((o) => o !== c && c.el.contains(o.el)))
+      .map((c) => ({
+        el: c.el,
+        text: c.text,
+        category: "fake_urgency",
+        confidence: 0.6,
+        base_confidence: 0.6,
+        rule_ids: ["structural.countdown_timer"],
+        boosts: [],
+        baseReason: "A live countdown timer pressures you to buy before time runs out.",
+        standalone: true,
+        ticked: false,
+      }));
+  }
+
+  async function applyTimerBoosts(urgency, standalone = []) {
     const items = [];
     for (const d of urgency) {
       const src = timerSource(d.el);
       if (!src) continue;
       const text = norm(src.textContent);
       items.push({ d, src, text, seconds: parseRemainingSeconds(text), ts: Date.now() });
+    }
+    for (const d of standalone) {
+      const text = norm(d.el.textContent);
+      items.push({ d, src: d.el, text, seconds: parseRemainingSeconds(text), ts: Date.now() });
     }
     if (!items.length) return;
 
@@ -349,7 +384,15 @@
     await sleep(TICK_DELAY_MS);
     for (const it of items) {
       const now = norm(it.src.textContent);
-      if (now !== it.text && parseRemainingSeconds(now) != null) {
+      const secondsNow = parseRemainingSeconds(now);
+      if (now === it.text || secondsNow == null) continue;
+      if (it.d.standalone) {
+        // Must count DOWN (rules out video players / clocks counting up).
+        if (it.seconds != null && secondsNow < it.seconds) {
+          it.d.ticked = true;
+          it.d.boosts.unshift({ amount: 0.1, note: "It is actively counting down." });
+        }
+      } else {
         it.d.boosts.unshift({ amount: 0.1, note: "The countdown is actively ticking." });
       }
     }
