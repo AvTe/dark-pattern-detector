@@ -12,11 +12,11 @@
 
   // Category colors copied from design tokens (dark-theme values: bright, readable on any page with dark text).
   const CAT = {
-    fake_urgency: { label: "Fake Urgency", color: "#ff7a59" },
-    scarcity: { label: "Scarcity", color: "#f5b83d" },
-    confirmshaming: { label: "Confirmshaming", color: "#f472b6" },
-    hidden_costs: { label: "Hidden Costs", color: "#38bdf8" },
-    forced_action: { label: "Forced Action", color: "#a78bfa" },
+    fake_urgency: { label: "Fake Urgency", color: "#ef5a5a" },
+    scarcity: { label: "Scarcity", color: "#cc9214" },
+    confirmshaming: { label: "Confirmshaming", color: "#df5aa8" },
+    hidden_costs: { label: "Hidden Costs", color: "#3aa6ea" },
+    forced_action: { label: "Forced Action", color: "#8460ea" },
   };
   const ACCENT = "#7c5cff";
   const HOST_TAG = "dpd-root";

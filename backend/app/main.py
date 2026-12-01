@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import mimetypes
 import time
 from contextlib import asynccontextmanager
 
@@ -89,6 +90,9 @@ app.include_router(admin.router)
 @app.get("/", include_in_schema=False)
 def root() -> RedirectResponse:
     return RedirectResponse(url="/admin/")
+
+
+mimetypes.add_type("font/woff2", ".woff2")
 
 
 def _mount_static() -> None:

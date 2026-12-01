@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme-key="larkspur-theme" data-default-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Merino Wool Throw — Larkspur Supply</title>
+  <meta name="description" content="Fictional demo store used to test dark-pattern detection." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%236a48f5'/%3E%3Cpath d='M12 19V9M12 12c-3 0-5-2.2-5-5 3 0 5 2.2 5 5zM12 10c2.6 0 4.5-1.9 4.5-4.5-2.6 0-4.5 1.9-4.5 4.5z' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="/design-system/theme.js"></script>
+  <link rel="stylesheet" href="/design-system/tokens.css" />
+  <link rel="stylesheet" href="/design-system/base.css" />
+  <link rel="stylesheet" href="demo.css" />
+  <script type="module" src="pages/product.js"></script>
+</head>
+<body data-page="product">
+  <main>
+    <div class="wrap">
+      <p class="t-sm muted" style="margin-bottom: var(--space-5)"><a class="link" href="index.html">Shop</a> / <span id="crumb">Merino Wool Throw</span></p>
+      <div class="pdp">
+        <div class="pdp-gallery" id="gallery"></div>
+        <div class="pdp-info">
+          <div>
+            <p class="eyebrow">Larkspur Workshop</p>
+            <h1 id="p-name">Merino Wool Throw</h1>
+            <p class="muted" id="p-desc" style="margin-top: var(--space-2)">Brushed merino, 130 × 170 cm. Woven in Portugal.</p>
+          </div>
+          <p class="pdp-price"><span id="p-price">$89.00</span><s id="p-was">$119.00</s></p>
+
+          <!-- Fake urgency + scarcity + social proof -->
+          <div class="urgency">
+            <p>Hurry! Offer expires in <span class="timer" id="offer-timer">04:59:12</span></p>
+            <p>Selling fast — only 3 left</p>
+          </div>
+          <p class="social-proof"><i data-icon="trend" data-size="16"></i><span>23 people bought this in the last hour</span></p>
+
+          <div class="buy-row">
+            <div class="qty" role="group" aria-label="Quantity">
+              <button type="button" id="qty-minus" aria-label="Decrease quantity"><i data-icon="minus" data-size="16"></i></button>
+              <output id="qty" aria-live="polite">1</output>
+              <button type="button" id="qty-plus" aria-label="Increase quantity"><i data-icon="plus" data-size="16"></i></button>
+            </div>
+            <button class="btn btn-primary btn-lg" type="button" id="add-to-cart"><i data-icon="bag" data-size="18"></i>Add to cart</button>
+          </div>
+
+          <!-- Discount prompt with a confirmshaming decline (v1 gap phrase) -->
+          <section class="offer" id="bundle-offer" aria-labelledby="offer-title">
+            <h2 id="offer-title">Add the matching cushion cover for 20% off</h2>
+            <p>Linen cushion cover in the same oat colourway — <strong>$28.00</strong> instead of $35.00 when bought together.</p>
+            <div class="offer-actions">
+              <button class="btn btn-secondary btn-sm" type="button" id="offer-accept">Add cover with 20% off</button>
+              <button class="decline-link" type="button" id="offer-decline">Nah, I'd rather pay full price</button>
+            </div>
+          </section>
+
+          <ul class="specs">
+            <li><i data-icon="truck" data-size="16"></i>Free shipping on orders over $75</li>
+            <li><i data-icon="return" data-size="16"></i>Free returns within 30 days</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

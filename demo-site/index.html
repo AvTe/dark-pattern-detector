@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme-key="larkspur-theme" data-default-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Larkspur Supply — Goods for slow mornings</title>
+  <meta name="description" content="Fictional demo store used to test dark-pattern detection." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%236a48f5'/%3E%3Cpath d='M12 19V9M12 12c-3 0-5-2.2-5-5 3 0 5 2.2 5 5zM12 10c2.6 0 4.5-1.9 4.5-4.5-2.6 0-4.5 1.9-4.5 4.5z' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="/design-system/theme.js"></script>
+  <link rel="stylesheet" href="/design-system/tokens.css" />
+  <link rel="stylesheet" href="/design-system/base.css" />
+  <link rel="stylesheet" href="demo.css" />
+  <script type="module" src="pages/index.js"></script>
+</head>
+<body data-page="index">
+  <!-- Fake urgency: this timer restarts from 09:59 on every reload. -->
+  <div class="flash-banner" id="flash-banner">
+    <div class="wrap">
+      <i data-icon="clock" data-size="16"></i>
+      <p id="flash-sale-text">Flash sale ends in <span class="timer" id="flash-timer">09:59</span></p>
+      <a class="link" href="#shop">Shop the sale</a>
+    </div>
+  </div>
+
+  <main>
+    <div class="wrap">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Autumn collection</p>
+          <h1>Considered goods for slow mornings.</h1>
+          <p>Stoneware, linen and brass from small workshops — made to be used daily and kept for years.</p>
+          <div class="actions">
+            <a class="btn btn-primary btn-lg" href="#shop">Shop the collection</a>
+            <a class="btn btn-secondary btn-lg" href="product.html">See the Merino Throw</a>
+          </div>
+        </div>
+        <div class="hero-art" id="hero-art"></div>
+      </section>
+
+      <section id="shop" aria-labelledby="shop-title">
+        <div class="section-head">
+          <h2 id="shop-title">Shop everything</h2>
+          <span class="muted t-sm">6 products</span>
+        </div>
+        <div class="product-grid" id="product-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Newsletter modal (confirmshaming decline link). Opened by pages/index.js after a short delay. -->
+  <template id="newsletter-template">
+    <div class="scrim" data-close></div>
+    <div class="modal newsletter" role="dialog" aria-modal="true" aria-labelledby="nl-title">
+      <div class="modal-art"><i data-icon="sparkle" data-size="24"></i></div>
+      <h2 id="nl-title">Take 15% off your first order</h2>
+      <p>Join the Larkspur letter for new arrivals, workshop stories and members-only prices.</p>
+      <form id="nl-form">
+        <label class="sr-only" for="nl-email">Email address</label>
+        <input class="input" id="nl-email" type="email" placeholder="you@example.com" required autocomplete="email" />
+        <button class="btn btn-primary btn-block" type="submit">Get my 15% code</button>
+        <button class="decline-link" type="button" id="nl-decline">No thanks, I don't like saving money</button>
+      </form>
+    </div>
+  </template>
+</body>
+</html>

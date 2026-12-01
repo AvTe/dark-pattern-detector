@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-theme-key="dpd-admin-theme">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Detector Admin</title>
+  <meta name="description" content="Review feedback, curate the dataset and ship better dark-pattern rulesets." />
+  <script src="/design-system/theme.js"></script>
+  <link rel="preload" href="/design-system/fonts/Manrope-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/design-system/tokens.css" />
+  <link rel="stylesheet" href="/design-system/base.css" />
+  <link rel="stylesheet" href="./admin.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%237c5cff'/%3E%3Cpath d='M12 5.5 6.5 7.7v3.8c0 3.2 2.3 5.6 5.5 6.5 3.2-.9 5.5-3.3 5.5-6.5V7.7z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <!-- Auth screen -->
+  <main id="login" class="login" hidden>
+    <form class="login-card" id="login-form" novalidate>
+      <div class="brand brand-lg">
+        <span class="brand-mark"><i data-icon="shield" data-size="20"></i></span>
+        <span class="brand-text"><strong>Dark Pattern Detector</strong><span class="muted">Admin console</span></span>
+      </div>
+      <div class="login-copy">
+        <h1>Sign in with your admin key</h1>
+        <p class="muted">Use the value of <code class="mono">ADMIN_API_KEY</code> from the server environment. It is kept for this browser tab only.</p>
+      </div>
+      <div class="field">
+        <label for="admin-key">Admin key</label>
+        <input class="input" id="admin-key" name="admin-key" type="password" autocomplete="current-password" required spellcheck="false" />
+        <p class="field-error" id="login-error" role="alert" hidden></p>
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" type="submit" id="login-submit">Continue</button>
+    </form>
+  </main>
+
+  <!-- App shell -->
+  <div id="shell" class="shell" hidden>
+    <aside class="sidebar" id="sidebar" aria-label="Primary">
+      <div class="sidebar-top">
+        <a class="brand" href="#/overview">
+          <span class="brand-mark"><i data-icon="shield" data-size="18"></i></span>
+          <span class="brand-text"><strong>Pattern Detector</strong><span class="muted">Admin</span></span>
+        </a>
+        <button class="btn btn-ghost btn-icon btn-sm sidebar-close" id="sidebar-close" aria-label="Close menu"><i data-icon="x" data-size="16"></i></button>
+      </div>
+      <nav class="nav">
+        <p class="nav-section">Monitor</p>
+        <a class="nav-item" href="#/overview" data-route="overview"><i data-icon="overview"></i><span>Overview</span></a>
+        <a class="nav-item" href="#/history" data-route="history"><i data-icon="history"></i><span>Detection history</span></a>
+        <p class="nav-section">Improve</p>
+        <a class="nav-item" href="#/feedback" data-route="feedback"><i data-icon="inbox"></i><span>Feedback review</span><span class="nav-count num" id="nav-pending" hidden></span></a>
+        <a class="nav-item" href="#/dataset" data-route="dataset"><i data-icon="database"></i><span>Dataset</span></a>
+        <a class="nav-item" href="#/rulesets" data-route="rulesets"><i data-icon="layers"></i><span>Rulesets &amp; performance</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <a class="nav-item" href="/demo/" target="_blank" rel="noopener"><i data-icon="bag"></i><span>Open demo store</span></a>
+        <a class="nav-item" href="/docs" target="_blank" rel="noopener"><i data-icon="external"></i><span>API docs</span></a>
+        <button class="nav-item" id="logout" type="button"><i data-icon="logout"></i><span>Sign out</span></button>
+      </div>
+    </aside>
+    <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="btn btn-ghost btn-icon menu-btn" id="menu-btn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><i data-icon="menu"></i></button>
+        <div class="topbar-title">
+          <h1 id="page-title">Overview</h1>
+          <p class="muted" id="page-sub"></p>
+        </div>
+        <div class="topbar-actions">
+          <span class="api-status" id="api-status" title="API health"><span class="dot"></span><span class="api-status-label">Checking API…</span></span>
+          <div id="theme-toggle"></div>
+        </div>
+      </header>
+      <main class="view" id="view" tabindex="-1"></main>
+    </div>
+  </div>
+</body>
+</html>
