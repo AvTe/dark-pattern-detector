@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-01T13:35:43.943Z",
+  "when": "2026-12-01T19:31:59.300Z",
   "extId": "ipkbomdhdcfijdeobgehlonmamonojlc",
   "results": [
     {
@@ -64,7 +64,7 @@
     },
     {
       "id": "A20",
-      "name": "no console errors/warnings in popup",
+      "name": "no unexpected console errors/warnings in popup",
       "ok": true,
       "detail": ""
     }
@@ -83,7 +83,7 @@
       "Fake Urgency 99% \"Hurry! Offer expires in 04:59:11\"",
       "Scarcity 88% \"Selling fast — only 3 left\"",
       "Confirmshaming 85% \"Nah, I'd rather pay full price\"",
-      "Scarcity 72% \"23 people bought this in the last hour\""
+      "Scarcity 80% \"23 people bought this in the last hour\""
     ],
     "after_checkout": [
       "Hidden Costs 85% \"Payment processing surcharge\"",
@@ -93,7 +93,7 @@
     ],
     "after_clean": [],
     "after_full_index": [
-      "Fake Urgency 99% \"Flash sale ends in 09:56\"",
+      "Fake Urgency 99% \"Flash sale ends in 09:55\"",
       "Confirmshaming 99% \"No thanks, I don't like saving money\"",
       "Scarcity 88% \"Only 2 left in stock\"",
       "Scarcity 78% \"14 people are viewing this right now\"",
@@ -103,7 +103,7 @@
       "Fake Urgency 99% \"Hurry! Offer expires in 04:59:11\"",
       "Scarcity 88% \"Selling fast — only 3 left\"",
       "Confirmshaming 85% \"Nah, I'd rather pay full price\"",
-      "Scarcity 72% \"23 people bought this in the last hour\""
+      "Scarcity 80% \"23 people bought this in the last hour\""
     ],
     "after_full_checkout": [
       "Hidden Costs 85% \"Payment processing surcharge\"",
@@ -112,8 +112,8 @@
       "Hidden Costs 76% \"Handling charge\""
     ],
     "after_full_account-required": [
-      "Forced Action 98% \"You must sign up to view your order total.\"",
-      "Forced Action 90% \"Create an account to continue checkout\""
+      "Forced Action 99% \"You must sign up to view your order total.\"",
+      "Forced Action 98% \"Create an account to continue checkout\""
     ]
   }
 }

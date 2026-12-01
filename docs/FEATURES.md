@@ -22,11 +22,11 @@ Status as of 2026-12-01, mapped one-to-one to the assignment PDF.
 
 | Requirement | Status | Implementation |
 |---|---|---|
-| **Fake Urgency** (misleading countdown timers) | ✅ | 11 rules. Extra checks: the timer is actually ticking, and the timer **resets on reload** (remembered per page). |
-| **Scarcity** (misleading stock messages) | ✅ | 9 rules: "only N left", "N people viewing", "selling fast", etc. |
-| **Confirmshaming** (manipulative opt-out text) | ✅ | 6 rules, plus a boost when the text sits on a decline button or link. |
-| **Hidden Costs** (charges revealed at checkout) | ✅ | 6 rules, plus a boost on cart and checkout pages. |
-| **Forced Action** (unnecessary registration) | ✅ | 7 rules, plus a boost when sign-up is required and there is no guest option. |
+| **Fake Urgency** (misleading countdown timers) | ✅ | 12 rules, plus **bare countdown timers** (e.g. "00h : 16m : 37s") that are detected only when they actually count down. Extra checks: the timer is ticking, and it **resets on reload** (remembered per page). |
+| **Scarcity** (misleading stock messages) | ✅ | 13 rules: "only N left", "N people viewing", "selling fast", "booked N times in the last 24 hours", "1,200+ bought in past month", etc. |
+| **Confirmshaming** (manipulative opt-out text) | ✅ | 8 rules, plus a boost when the text sits on a decline button or link. |
+| **Hidden Costs** (charges revealed at checkout) | ✅ | 8 rules (service, convenience, platform, packaging, handling, surge and small-cart fees, …), plus a boost on cart and checkout pages. |
+| **Forced Action** (unnecessary registration) | ✅ | 8 rules, including login walls ("Sign up to continue reading", "Log in to see more"), plus a boost when sign-up is required and there is no guest option. |
 | Display the **category** | ✅ | Popup detection card and the on-page label. |
 | Display the **suspicious text / element** | ✅ | Text shown in the popup; clicking it scrolls to the element on the page and pulses it. |
 | Display the **confidence score** | ✅ | Percentage plus a bar in the popup, and in the tooltip. |
@@ -96,7 +96,7 @@ Status as of 2026-12-01, mapped one-to-one to the assignment PDF.
 | 5 | Backend stores the feedback | ✅ |
 | 6 | Admin reviews and validates the feedback | ✅ |
 | 7 | Validated feedback is incorporated into an updated dataset | ✅ |
-| 8 | Demonstrate how detection improves | ✅ v1 misses three planted patterns and flags one false positive. After feedback, approval and a build, v2 detects them and drops the false positive. Developer test: **macro F1 0.94 → 0.99**; QA confirmed v2 in the real extension (11/11 checks). |
+| 8 | Demonstrate how detection improves | ✅ v1 misses three planted patterns and flags one false positive. After feedback, approval and a build, v2 detects them and drops the false positive. Measured: **macro F1 0.938 → 0.994**; QA confirmed v2 in the real extension (11/11 checks). |
 
 ## Expected deliverables
 
@@ -135,6 +135,7 @@ Status as of 2026-12-01, mapped one-to-one to the assignment PDF.
 - **Rule-based detection.** It relies on English phrasing. Reworded or image-based dark patterns (text inside images) are not detected.
 - **Narrow learned rules.** A rule learned from a missed report is a generalized version of that phrase (numbers become `\d+`). It catches the same wording, not semantically similar wording.
 - **Top-level page only.** Content inside iframes or closed shadow roots is not scanned.
+- **No automatic re-scan.** Content that loads after the scan (late popups, infinite scroll) is picked up with the popup's **Rescan** button.
 - **Multi-step checkouts.** Hidden costs are detected on the page where the fee appears. Prices are not compared across checkout steps.
 - **Feedback needs the backend.** Detection works offline with cached or bundled rules, but offline feedback is not queued.
 - **Simple admin auth.** It uses one shared API key. There are no user accounts or roles.

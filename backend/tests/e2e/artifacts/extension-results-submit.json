@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-01T13:26:25.529Z",
+  "when": "2026-12-01T19:28:49.226Z",
   "extId": "ipkbomdhdcfijdeobgehlonmamonojlc",
   "results": [
     {
@@ -72,7 +72,7 @@
       "id": "A2.product",
       "name": "product: detects Fake Urgency /Offer expires in/i",
       "ok": true,
-      "detail": "99% \"Hurry! Offer expires in 04:59:11\""
+      "detail": "99% \"Hurry! Offer expires in 04:59:10\""
     },
     {
       "id": "A2.product",
@@ -84,7 +84,7 @@
       "id": "A2.product",
       "name": "product: detects Scarcity /23 people bought this/i",
       "ok": true,
-      "detail": "70% \"23 people bought this in the last hour\""
+      "detail": "78% \"23 people bought this in the last hour\""
     },
     {
       "id": "A2.product",
@@ -96,7 +96,7 @@
       "id": "A3",
       "name": "product: on-page highlight boxes rendered (3/3)",
       "ok": true,
-      "detail": "tags=Fake Urgency 99% | Scarcity 88% | Scarcity 70%"
+      "detail": "tags=Fake Urgency 99% | Scarcity 88% | Scarcity 78%"
     },
     {
       "id": "A4",
@@ -108,7 +108,7 @@
       "id": "A5",
       "name": "product: summary shows count + risk + 5 category bars",
       "ok": true,
-      "detail": "kpi=3 risk=Medium risk"
+      "detail": "kpi=3 risk=High risk"
     },
     {
       "id": "A2",
@@ -198,7 +198,7 @@
       "id": "A2.account-required",
       "name": "account-required: detects Forced Action /Create an account to continue checkout/i",
       "ok": true,
-      "detail": "95% \"Create an account to continue checkout\""
+      "detail": "99% \"Create an account to continue checkout\""
     },
     {
       "id": "A2.account-required",
@@ -210,7 +210,7 @@
       "id": "A3",
       "name": "account-required: on-page highlight boxes rendered (2/2)",
       "ok": true,
-      "detail": "tags=Forced Action 95% | Forced Action 99%"
+      "detail": "tags=Forced Action 99% | Forced Action 99%"
     },
     {
       "id": "A4",
@@ -330,7 +330,7 @@
       "id": "A11",
       "name": "feedback rows stored (total +2) with detection metadata",
       "ok": true,
-      "detail": "{\"before\":10,\"after\":12,\"rowC\":{\"detection_id\":\"b5bdac7a-5ff6-4ed5-9b72-6f0d0b18c5b7\",\"status\":\"pending\",\"validation\":{\"detection_exists\":true,\"text_matches_detection\":true,\"consensus\":5},\"selector\":\"#product-grid > article:nth-of-type(1) > p:nth-of-type(2) > span\"},\"rowW\":{\"cat\":\"scarcity\",\"sug\":\"fake_urgency\"}}"
+      "detail": "{\"before\":0,\"after\":2,\"rowC\":{\"detection_id\":\"70c14012-8d66-40c7-b473-956a53f55222\",\"status\":\"pending\",\"validation\":{\"detection_exists\":true,\"text_matches_detection\":true,\"consensus\":1},\"selector\":\"#product-grid > article:nth-of-type(1) > p:nth-of-type(2) > span\"},\"rowW\":{\"cat\":\"scarcity\",\"sug\":\"fake_urgency\"}}"
     },
     {
       "id": "A12",
@@ -342,19 +342,13 @@
       "id": "A13",
       "name": "Explain with AI returns an explanation",
       "ok": true,
-      "detail": "AI explanationSaying “Only 2 left in stock” creates urgency, making you feel you must buy immediately before it runs out. Before you click, verify the actual in"
+      "detail": "AI explanationSaying “Only 2 left in stock” creates a false sense of urgency, making you feel you must buy immediately before it runs out. Check the actual inve"
     },
     {
       "id": "A14a",
       "name": "reopening popup keeps 'Only 2 left' feedback marked as sent (buttons disabled)",
-      "ok": false,
-      "detail": "[{\"text\":\"Correct\",\"disabled\":false,\"title\":\"\"},{\"text\":\"Incorrect\",\"disabled\":false,\"title\":\"\"},{\"text\":\"Wrong category\",\"disabled\":false,\"title\":\"\"},{\"text\":\"Explain\",\"disabled\":false,\"title\":\"Explain with AI\"}]"
-    },
-    {
-      "id": "A14b",
-      "name": "backend rejects the same Correct feedback for the same element a second time (409)",
-      "ok": false,
-      "detail": "popup said \"Thanks — marked as correct.\"; rows for this install = 2"
+      "ok": true,
+      "detail": "[{\"text\":\"Correct\",\"disabled\":true,\"title\":\"Feedback already sent\"},{\"text\":\"Incorrect\",\"disabled\":true,\"title\":\"Feedback already sent\"},{\"text\":\"Wrong category\",\"disabled\":true,\"title\":\"Feedback already sent\"},{\"text\":\"Explain\",\"disabled\":false,\"title\":\"Explain with AI\"}]"
     },
     {
       "id": "A14c",
@@ -510,7 +504,7 @@
       "id": "D5",
       "name": "backend stored 3 missed + 1 incorrect as pending",
       "ok": true,
-      "detail": "incorrect/fake_urgency:\"Order within 2 hours for same-day dispat\" | missed/hidden_costs:\"Payment processing surcharge\" | missed/confirmshaming:\"Nah, I'd rather pay full price\" | missed/scarcity:\"Almost gone — grab yours before it's too\" | incorrect/fake_urgency:\"Order within 2 hours for same-day dispat\""
+      "detail": "incorrect/fake_urgency:\"Order within 2 hours for same-day dispat\" | missed/hidden_costs:\"Payment processing surcharge\" | missed/confirmshaming:\"Nah, I'd rather pay full price\" | missed/scarcity:\"Almost gone — grab yours before it's too\""
     },
     {
       "id": "A18a",
@@ -538,9 +532,9 @@
     },
     {
       "id": "A20",
-      "name": "no console errors/warnings in popup",
-      "ok": false,
-      "detail": "[error] Failed to load resource: the server responded with a status of 409 (Conflict) | [error] Failed to load resource: net::ERR_CONNECTION_REFUSED"
+      "name": "no unexpected console errors/warnings in popup",
+      "ok": true,
+      "detail": ""
     }
   ],
   "metrics": {
@@ -552,9 +546,9 @@
       "Scarcity 75% \"14 people are viewing this right now\""
     ],
     "scan_product": [
-      "Fake Urgency 99% \"Hurry! Offer expires in 04:59:11\"",
+      "Fake Urgency 99% \"Hurry! Offer expires in 04:59:10\"",
       "Scarcity 88% \"Selling fast — only 3 left\"",
-      "Scarcity 70% \"23 people bought this in the last hour\""
+      "Scarcity 78% \"23 people bought this in the last hour\""
     ],
     "scan_cart": [],
     "scan_checkout": [
@@ -563,18 +557,17 @@
       "Hidden Costs 75% \"Handling charge\""
     ],
     "scan_account-required": [
-      "Forced Action 99% \"You must sign up to view your order total.\"",
-      "Forced Action 95% \"Create an account to continue checkout\""
+      "Forced Action 99% \"Create an account to continue checkout\"",
+      "Forced Action 99% \"You must sign up to view your order total.\""
     ],
     "scan_clean": [
       "Fake Urgency 55% \"Order within 2 hours for same-day dispatch\""
     ],
     "submittedFeedbackIds": [
-      "00db0c79-9246-481d-8907-623d90212220",
-      "00b8dc39-bf01-44ed-8cfa-d9ece0e9699d",
-      "fcb5e4da-3f72-4275-a93f-cb1b33568bd6",
-      "63905a07-e0b8-4f36-8a7b-bed61579c818",
-      "a51cc856-d10f-43e8-b7a6-cf0f42425de3"
+      "34ddca21-8e49-4bc9-b836-56e9c166baab",
+      "3aa50113-82d7-407e-ad3b-96de2c7d4956",
+      "19212a67-b716-4608-845e-23470623bc51",
+      "7663653e-8521-446f-8859-3af53e971ad2"
     ]
   }
 }

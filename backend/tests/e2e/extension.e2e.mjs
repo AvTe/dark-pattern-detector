@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
 import {
-  launch, openPopup, readPopup, readOverlay, gotoCheckoutReview, api, poll, sleep, BASE, SHOTS, ART, EXT,
+  launch, openPopup, readPopup, readOverlay, gotoCheckoutReview, api, poll, sleep, docker, BASE, SHOTS, ART, EXT,
 } from "./harness.mjs";
 
 const args = new Set(process.argv.slice(2));
@@ -217,7 +217,8 @@ try {
       let it = r3.items[0];
       await p3.click(`li.det[data-id="${it.id}"] button[data-focus="correct"]`);
       await poll(p3, (id) => document.querySelector(`li.det[data-id="${id}"] .panel.success`), 10000, it.id).catch(() => null);
-      await p3.evaluate(() => chrome.storage.session.remove("dpdFeedbackDone"));
+      // Forget the popup's local "sent" state so only the server-side 409 check can stop the duplicate.
+      await p3.evaluate(() => chrome.storage.local.remove("dpdFeedbackDone"));
       await closePopup(p3);
       p3 = await openPopup(ctx, extId, page);
       r3 = await readPopup(p3);
@@ -452,7 +453,12 @@ try {
   }
 
   check("A19", "no uncaught errors on demo pages", !pageErrors.length, pageErrors.join(" | "));
-  check("A20", "no console errors/warnings in popup", !allPopupConsole.length, allPopupConsole.join(" | ").slice(0, 600));
+  // Chrome logs every non-2xx fetch as a console error. The 409 (duplicate-feedback test) and
+  // ERR_CONNECTION_REFUSED (offline test, API stopped on purpose) are triggered deliberately above and
+  // handled in the UI; anything else is a real error.
+  const EXPECTED_NETWORK = /Failed to load resource: (the server responded with a status of 409|net::ERR_CONNECTION_REFUSED)/;
+  const unexpectedConsole = allPopupConsole.filter((m) => !EXPECTED_NETWORK.test(m));
+  check("A20", "no unexpected console errors/warnings in popup", !unexpectedConsole.length, unexpectedConsole.join(" | ").slice(0, 600));
 } catch (e) {
   check("FATAL", "script error", false, e.stack);
 } finally {

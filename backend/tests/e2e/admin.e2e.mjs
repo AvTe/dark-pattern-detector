@@ -214,15 +214,23 @@ try {
   await go(p, "rulesets");
   await p.click('#view button:text-is("Rules")');
   await p.waitForSelector(".drawer", { timeout: 5000 }).catch(() => {});
+  // Rules load asynchronously after the drawer opens: wait for them instead of reading the loading state.
+  await p.waitForFunction(() => /Fake Urgency|fake_urgency/.test(document.querySelector(".drawer")?.innerText || ""), null, { timeout: 8000 }).catch(() => {});
   const rd = await p.evaluate(() => document.querySelector(".drawer")?.innerText || "");
   check("C7a", "rules drawer lists rules with pattern/weight", /fake_urgency|Fake Urgency/.test(rd) && /0\.\d/.test(rd), rd.slice(0, 200).replace(/\n/g, " | "));
   await shot(p, "admin-rules-drawer.png");
   await p.keyboard.press("Escape");
   await sleep(400);
-  await p.click("#view summary:has-text('Show as table')");
-  await sleep(300);
+  // The table toggle only exists once a version has been evaluated; a fresh DB shows an empty state instead.
+  if (await p.$("#view summary:has-text('Show as table')")) {
+    await p.click("#view summary:has-text('Show as table')");
+    await sleep(300);
+  } else {
+    const empty = await p.evaluate(() => /No evaluations yet/.test(document.querySelector("#view")?.innerText || ""));
+    check("C7e", "fresh DB: performance card shows 'No evaluations yet' empty state", empty, "");
+  }
   const evals = (await api("/api/admin/evaluations", { admin: true })).data;
-  check("C7b", "performance chart/table present with evaluations", evals.length > 0 && /Precision/.test(await viewText(p)), `evaluations=${evals.length}`);
+  if (evals.length) check("C7b", "performance chart/table present with evaluations", /Precision/.test(await viewText(p)), `evaluations=${evals.length}`);
 
   // ---------------------------------------------------------------- C8 review + build + activate (acceptance flow, opt-in)
   if (args.has("--review")) {
@@ -409,7 +417,7 @@ try {
       for (const r of ["overview", "feedback", "rulesets"]) {
         await e.evaluate((r) => { location.hash = "#/" + r; }, r).catch(() => {});
         await sleep(2500);
-        const t = await e.evaluate(() => ({ view: document.querySelector("#view")?.innerText.slice(0, 300), status: document.querySelector("#api-status")?.innerText })).catch((x) => ({ err: String(x) }));
+        const t = await e.evaluate(() => ({ view: document.querySelector("#view")?.innerText, status: document.querySelector("#api-status")?.innerText })).catch((x) => ({ err: String(x) }));
         check("C13", `API down: ${r} shows an error state`, /couldn|can.t|error|unreachable|offline|failed/i.test((t.view || "") + (t.status || "")), JSON.stringify(t));
         if (r === "overview") await shot(e, "admin-error-state.png");
       }

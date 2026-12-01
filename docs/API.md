@@ -171,7 +171,7 @@ Response:
   "version": 2, "parent_version": 1, "status": "draft", "rule_count": 44,
   "changelog": ["Added rule … learned from feedback …", "Lowered weight of fake_urgency.order_within 0.55 → 0.44 …"],
   "evaluation": {"ruleset_version": 2, "precision": 0.989, "recall": 1.0, "f1": 0.994, "metrics": {"scarcity": {"tp": 0, "fp": 0, "fn": 0, "precision": 0, "recall": 0, "f1": 0}}},
-  "active_evaluation": {"ruleset_version": 1, "f1": 0.943}
+  "active_evaluation": {"ruleset_version": 1, "f1": 0.938}
 }
 ```
 

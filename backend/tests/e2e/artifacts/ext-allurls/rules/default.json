@@ -1,0 +1,447 @@
+{
+  "version": 1,
+  "threshold": 0.5,
+  "rules": [
+    {
+      "id": "fake_urgency.ends_in_timer",
+      "category": "fake_urgency",
+      "pattern": "\\b(ends?|expires?|ending|closes?)\\s+in\\s+\\d{1,2}\\s*:\\s*\\d{2}",
+      "weight": 0.8,
+      "reason": "A countdown timer pressures you to decide before time supposedly runs out.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.sale_ends",
+      "category": "fake_urgency",
+      "pattern": "\\b(flash\\s+sale|sale|offer|deal|discount|promo|price)\\s+(ends|expires|ending|closes)\\s+(soon|today|tonight|in)\\b",
+      "weight": 0.75,
+      "reason": "Claims the offer is about to end to rush your decision.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.hurry",
+      "category": "fake_urgency",
+      "pattern": "\\bhurry\\b",
+      "weight": 0.6,
+      "reason": "Urgent wording that pushes you to act without thinking.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.limited_time",
+      "category": "fake_urgency",
+      "pattern": "\\blimited[\\s-]+time\\s+(offer|only|deal|sale|price)\\b",
+      "weight": 0.6,
+      "reason": "A 'limited time' framing creates pressure without stating a real deadline.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.order_within",
+      "category": "fake_urgency",
+      "pattern": "\\b(order|buy|purchase|checkout|book)\\s+(within|in\\s+the\\s+next)\\s+\\d+\\s*(hours?|hrs?|minutes?|mins?)\\b",
+      "weight": 0.55,
+      "reason": "A short ordering window is used to create time pressure.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.last_chance",
+      "category": "fake_urgency",
+      "pattern": "\\blast\\s+chance\\b",
+      "weight": 0.7,
+      "reason": "Presents the offer as a final opportunity to pressure a quick decision.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.dont_miss_out",
+      "category": "fake_urgency",
+      "pattern": "\\bdon['’]?t\\s+miss\\s+(out|this)\\b",
+      "weight": 0.55,
+      "reason": "Fear-of-missing-out wording that rushes the purchase.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.today_only",
+      "category": "fake_urgency",
+      "pattern": "\\b(today|tonight)\\s+only\\b",
+      "weight": 0.65,
+      "reason": "Claims the deal disappears today to force an immediate decision.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.running_out_of_time",
+      "category": "fake_urgency",
+      "pattern": "\\b(time\\s+is\\s+running\\s+out|running\\s+out\\s+of\\s+time)\\b",
+      "weight": 0.7,
+      "reason": "Suggests time is running out to create anxiety.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.price_goes_up",
+      "category": "fake_urgency",
+      "pattern": "\\bprices?\\s+(will\\s+)?(go(es)?\\s+up|increases?|rises?|goes\\s+back\\s+up)\\b",
+      "weight": 0.6,
+      "reason": "Threatens a price increase to push you to buy now.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.ends_at_midnight",
+      "category": "fake_urgency",
+      "pattern": "\\b(ends|expires)\\s+(at\\s+midnight|tonight)\\b",
+      "weight": 0.65,
+      "reason": "A same-day deadline used to rush the purchase.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.only_n_left",
+      "category": "scarcity",
+      "pattern": "\\bonly\\s+\\d+\\s+(items?\\s+|units?\\s+|pieces?\\s+|seats?\\s+|rooms?\\s+)?(left|remaining)\\b",
+      "weight": 0.8,
+      "reason": "Claims very low stock to pressure a quick purchase.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.n_left_in_stock",
+      "category": "scarcity",
+      "pattern": "\\b\\d+\\s+(items?\\s+|units?\\s+|pieces?\\s+)?(left|remaining)\\s+in\\s+stock\\b",
+      "weight": 0.75,
+      "reason": "Highlights a low stock count to create scarcity.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.selling_fast",
+      "category": "scarcity",
+      "pattern": "\\bselling\\s+(fast|quickly|out)\\b",
+      "weight": 0.7,
+      "reason": "Suggests the item will sell out soon to rush the decision.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.people_viewing",
+      "category": "scarcity",
+      "pattern": "\\b\\d+\\s+(other\\s+)?(people|shoppers|customers|users|visitors|others)\\s+(are\\s+)?(viewing|looking\\s+at|watching)\\b",
+      "weight": 0.75,
+      "reason": "Uses (often unverifiable) live demand to imply the item may run out.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.recent_purchases",
+      "category": "scarcity",
+      "pattern": "\\b\\d+\\s+(people|shoppers|customers|others|buyers)\\s+(have\\s+)?(just\\s+)?(bought|purchased|ordered)\\b",
+      "weight": 0.7,
+      "reason": "Recent-purchase counts imply high demand and limited availability.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.in_carts",
+      "category": "scarcity",
+      "pattern": "\\bin\\s+\\d+\\s+(other\\s+)?(people['’]?s?\\s+)?(carts|baskets)\\b",
+      "weight": 0.7,
+      "reason": "Claims other shoppers are about to buy it to create competition.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.few_left",
+      "category": "scarcity",
+      "pattern": "\\b(only\\s+a\\s+few|just\\s+a\\s+few|few)\\s+(items?\\s+|units?\\s+)?(left|remaining)\\b",
+      "weight": 0.7,
+      "reason": "Vague low-stock claim designed to create scarcity.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.low_stock",
+      "category": "scarcity",
+      "pattern": "\\b(low\\s+stock|in\\s+high\\s+demand|high\\s+demand\\s+item)\\b",
+      "weight": 0.6,
+      "reason": "Signals limited supply or high demand to pressure the purchase.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.limited_quantity",
+      "category": "scarcity",
+      "pattern": "\\blimited\\s+(quantities|quantity|supply|stock|availability)\\b",
+      "weight": 0.55,
+      "reason": "Suggests limited supply without specifics.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "confirmshaming.no_thanks_i_dont",
+      "category": "confirmshaming",
+      "pattern": "\\bno,?\\s+thanks?\\b.{0,30}\\bI\\s+(don['’]?t|do\\s+not)\\s+(like|want|need|care|enjoy)\\b",
+      "weight": 0.85,
+      "reason": "The decline option is worded to make you feel foolish for saying no.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "confirmshaming.dont_want_savings",
+      "category": "confirmshaming",
+      "pattern": "\\bI\\s+(don['’]?t|do\\s+not)\\s+(like|want|need|care\\s+about)\\s+(saving|savings|discounts?|deals?|free\\s+\\w+|money|a\\s+bargain|rewards)",
+      "weight": 0.8,
+      "reason": "Shames you for declining by implying you don't care about saving money.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "confirmshaming.prefer_to_lose",
+      "category": "confirmshaming",
+      "pattern": "\\bI\\s+(prefer|want|like)\\s+to\\s+(miss\\s+out|overpay|pay\\s+more|stay\\s+uninformed)\\b",
+      "weight": 0.75,
+      "reason": "The opt-out text frames declining as a bad personal choice.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "confirmshaming.dont_care_about",
+      "category": "confirmshaming",
+      "pattern": "\\bI\\s+(don['’]?t|do\\s+not)\\s+care\\s+about\\s+(my\\s+)?(health|security|privacy|safety|family|style|quality|looking\\s+good)\\b",
+      "weight": 0.8,
+      "reason": "Guilt-trips you into accepting by implying you don't care about yourself.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "confirmshaming.happy_to_pay_more",
+      "category": "confirmshaming",
+      "pattern": "\\bI['’]?m\\s+(happy|fine|ok|okay)\\s+(paying|to\\s+pay)\\s+more\\b",
+      "weight": 0.75,
+      "reason": "The decline option mocks you for paying more.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "confirmshaming.not_interested_in_saving",
+      "category": "confirmshaming",
+      "pattern": "\\bnot\\s+interested\\s+in\\s+(saving|savings|deals|discounts|exclusive\\s+offers)\\b",
+      "weight": 0.7,
+      "reason": "Frames declining as rejecting obvious benefits to shame the user.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "hidden_costs.service_fee",
+      "category": "hidden_costs",
+      "pattern": "\\bservice\\s+(fee|charge)s?\\b",
+      "weight": 0.65,
+      "reason": "A service fee that may only appear late in checkout.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "hidden_costs.convenience_fee",
+      "category": "hidden_costs",
+      "pattern": "\\bconvenience\\s+(fee|charge)s?\\b",
+      "weight": 0.75,
+      "reason": "A 'convenience' fee added on top of the advertised price.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "hidden_costs.handling_charge",
+      "category": "hidden_costs",
+      "pattern": "\\bhandling\\s+(fee|charge|cost)s?\\b",
+      "weight": 0.65,
+      "reason": "An extra handling charge not shown in the original price.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "hidden_costs.booking_fee",
+      "category": "hidden_costs",
+      "pattern": "\\b(booking|admin|administration|administrative|platform|facility|resort|small\\s+order)\\s+(fee|charge)s?\\b",
+      "weight": 0.65,
+      "reason": "An add-on fee that inflates the total beyond the listed price.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "hidden_costs.mandatory_fee",
+      "category": "hidden_costs",
+      "pattern": "\\b(mandatory|non[\\s-]?refundable|additional|extra)\\s+(fee|charge)s?\\b",
+      "weight": 0.6,
+      "reason": "Additional mandatory charges that raise the final price.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "hidden_costs.fees_added_later",
+      "category": "hidden_costs",
+      "pattern": "\\b(fees?|charges?)\\s+(will\\s+be\\s+|are\\s+)?(added|applied|calculated)\\s+(at|during|in)\\s+(checkout|payment|the\\s+(next|final)\\s+step)\\b",
+      "weight": 0.6,
+      "reason": "Fees are deferred until the end of checkout, hiding the real price.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "forced_action.create_account_to_continue",
+      "category": "forced_action",
+      "pattern": "\\b(create|register|open)\\s+(an?\\s+)?(free\\s+)?account\\s+to\\s+(continue|proceed|checkout|check\\s+out|view|see|complete|buy|purchase|access)\\b",
+      "weight": 0.85,
+      "reason": "Forces you to create an account before you can continue.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "forced_action.must_sign_up",
+      "category": "forced_action",
+      "pattern": "\\byou\\s+(must|need\\s+to|have\\s+to)\\s+(sign\\s*up|register|create\\s+an?\\s+account|log\\s*in|sign\\s*in)\\b",
+      "weight": 0.85,
+      "reason": "Makes registration mandatory to complete an unrelated task.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "forced_action.sign_up_to_view",
+      "category": "forced_action",
+      "pattern": "\\b(sign\\s*up|register|log\\s*in|sign\\s*in)\\s+to\\s+(view|see|continue|checkout|check\\s+out|complete|unlock)\\s+(your\\s+)?(order|total|price|prices|cart|purchase|checkout|deal)\\b",
+      "weight": 0.75,
+      "reason": "Hides essential information (like the total) behind a sign-up.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "forced_action.account_required",
+      "category": "forced_action",
+      "pattern": "\\b(account|registration|sign[\\s-]*up|login)\\s+(is\\s+)?(required|mandatory)\\b",
+      "weight": 0.75,
+      "reason": "States that an account is required, with no way around it.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "forced_action.no_guest_checkout",
+      "category": "forced_action",
+      "pattern": "\\bguest\\s+checkout\\s+(is\\s+)?(not\\s+available|unavailable|disabled)\\b",
+      "weight": 0.8,
+      "reason": "Guest checkout is disabled, forcing account creation.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "forced_action.app_required",
+      "category": "forced_action",
+      "pattern": "\\b(download|install|use)\\s+(our|the)\\s+app\\s+to\\s+(continue|view|see|unlock|access|read|order)\\b",
+      "weight": 0.7,
+      "reason": "Forces installing an app to continue.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "forced_action.subscribe_to_continue",
+      "category": "forced_action",
+      "pattern": "\\b(subscribe|join\\s+our\\s+newsletter|accept\\s+(all\\s+)?cookies)\\s+to\\s+(continue|proceed|access|read|view|unlock)\\b",
+      "weight": 0.7,
+      "reason": "Requires an unrelated action (subscribing, accepting) to continue.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "hidden_costs.packaging_fee",
+      "category": "hidden_costs",
+      "pattern": "\\b(secured\\s+)?(packaging|packing|protect\\s+promise)\\s+(fee|charge)s?\\b",
+      "weight": 0.65,
+      "reason": "A packaging or protection fee added on top of the listed price.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.ends_in_hours",
+      "category": "fake_urgency",
+      "pattern": "\\b(ends?|expires?|left)\\s+in\\s+\\d{1,2}\\s*(h|hrs?|hours?)\\s*:?\\s*\\d{1,2}\\s*(m|mins?|minutes?)\\b",
+      "weight": 0.75,
+      "reason": "Countdown deadline (hours/minutes) pushing an immediate decision.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.bought_in_past",
+      "category": "scarcity",
+      "pattern": "\\b\\d[\\d,.]*\\s*k?\\+?\\s+(people\\s+)?bought\\s+(this\\s+)?in\\s+(the\\s+)?(past|last)\\s+(hour|day|week|month)\\b",
+      "weight": 0.6,
+      "reason": "Popularity counter used to create pressure that the item will sell out.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "forced_action.auth_wall",
+      "category": "forced_action",
+      "pattern": "\\b(sign\\s*up|sign\\s*in|log\\s*in|join(\\s+now)?|register|create\\s+(an?\\s+)?(free\\s+)?account)\\s+to\\s+(continue(?!\\s+to\\b)|keep|read|see|view|discover|unlock|access|get)\\b",
+      "weight": 0.6,
+      "reason": "Content or features are locked behind creating an account or logging in.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "confirmshaming.hate_saving",
+      "category": "confirmshaming",
+      "pattern": "\\bI\\s+(hate|dislike)\\s+(saving|savings|money|discounts?|deals?|free\\s+\\w+|rewards)\\b",
+      "weight": 0.8,
+      "reason": "Opt-out wording that shames the user for declining an offer.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "confirmshaming.pass_on_savings",
+      "category": "confirmshaming",
+      "pattern": "\\bI['’]?ll\\s+pass\\s+on\\s+(the\\s+)?(savings?|discounts?|deals?|free\\s+\\w+|rewards|offer)\\b",
+      "weight": 0.75,
+      "reason": "Opt-out wording that frames declining as giving up savings.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.booked_times",
+      "category": "scarcity",
+      "pattern": "\\bbooked\\s+\\d[\\d,]*\\s+times\\s+(today|recently|in\\s+the\\s+(last|past)|this\\s+(week|month))\\b",
+      "weight": 0.65,
+      "reason": "Booking counter used to suggest the offer will soon be gone.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.likely_sell_out",
+      "category": "scarcity",
+      "pattern": "\\b(likely|about|going|expected)\\s+to\\s+sell\\s+out\\b",
+      "weight": 0.7,
+      "reason": "Predicts a sell-out to pressure a quick decision.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.last_n_units",
+      "category": "scarcity",
+      "pattern": "\\b(only|our|just)\\s+(the\\s+)?last\\s+\\d+\\s+(rooms?|seats?|tickets?|spots?|units?|items?|pieces?)\\b|\\blast\\s+\\d+\\s+(rooms?|seats?|tickets?|spots?|units?|items?|pieces?)\\s+(left|remaining|available)\\b",
+      "weight": 0.75,
+      "reason": "Claims only the last few units remain.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "hidden_costs.surcharge_fees",
+      "category": "hidden_costs",
+      "pattern": "\\b(surge|small\\s+cart|small\\s+order|delivery\\s+partner|late\\s+night|rain|peak\\s+hours?)\\s+(fee|charge)s?\\b",
+      "weight": 0.65,
+      "reason": "A situational fee added on top of the item price.",
+      "enabled": true,
+      "source": "seed"
+    }
+  ]
+}

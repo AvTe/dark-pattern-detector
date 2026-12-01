@@ -13,7 +13,7 @@ A FastAPI + PostgreSQL backend stores detections and feedback. An administrator 
 | **5 categories** | Fake Urgency, Scarcity, Confirmshaming, Hidden Costs, Forced Action |
 | **Per detection** | Category, suspicious text/element, confidence score, reason |
 | **On the page** | Highlights with category labels; hover tooltip with reason and confidence |
-| **Website summary** | Counts per category and an overall risk level in the popup |
+| **Website summary** | Counts per category and an overall risk level in the popup; **Rescan** for content that loads later |
 | **Feedback** | Correct · Incorrect · Wrong category · Report missed pattern (click an element on the page) |
 | **Validation** | Automatic checks (invalid / duplicate / rate limit), then admin approval. Feedback is never trusted automatically. |
 | **Improvement loop** | Approved feedback → labeled dataset → new ruleset version (re-weighted, noisy rules disabled, missed phrases learned) → evaluation → activation. The extension picks up the new version automatically. |
@@ -100,7 +100,7 @@ docker-compose.yml
 ```bash
 # Backend (needs the compose Postgres running)
 cd backend && python -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt
-.venv/Scripts/python -m pytest -q          # 53 tests
+.venv/Scripts/python -m pytest -q          # 55 tests
 
 # Ruleset expectations
 node extension/rules/check-rules.mjs
@@ -108,6 +108,8 @@ node extension/rules/check-rules.mjs
 # End-to-end with the real extension (Playwright)
 cd backend/tests/e2e && npm install && npx playwright install chromium && npm test
 ```
+
+Full end-to-end run order (248 checks, fresh database): see [docs/QA_REPORT.md](docs/QA_REPORT.md).
 
 ## Screenshots
 
@@ -141,7 +143,8 @@ More screenshots are in [docs/screenshots/](docs/screenshots/).
 - **Hidden costs** are detected from fee wording on the page. Prices are not compared across checkout steps.
 - **Feedback needs the backend.** It is not queued while offline.
 - **Admin auth** is a single shared API key.
-- **Minor QA issues** are listed in [docs/QA_REPORT.md](docs/QA_REPORT.md), e.g. the same feedback can be resent after reopening the popup.
+- **Content loaded after the scan** (late popups, infinite scroll) needs the popup's **Rescan** button; there is no automatic re-scan.
+- **Login walls** are flagged as forced action wherever content is locked behind sign-up; a site's own plain login page is not flagged.
 
 ## Future improvements
 

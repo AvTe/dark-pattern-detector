@@ -1,7 +1,7 @@
 [
   {
-    "id": "00db0c79-9246-481d-8907-623d90212220",
-    "detection_id": "c78cd370-c75f-4f9e-9f7c-71e967c9f809",
+    "id": "34ddca21-8e49-4bc9-b836-56e9c166baab",
+    "detection_id": "b94fe864-cd74-461c-a379-9aa6a94f6961",
     "type": "incorrect",
     "category": "fake_urgency",
     "suggested_category": null,
@@ -10,22 +10,22 @@
     "text": "Order within 2 hours for same-day dispatch",
     "selector": "body > main > div > div > section:nth-of-type(2) > p:nth-of-type(1)",
     "comment": null,
-    "install_id": "d7308342-28af-4b0f-869e-b22f18f30984",
+    "install_id": "abfe4d68-9b30-4f6c-a58b-d7201116367a",
     "ruleset_version": 1,
     "status": "pending",
     "validation": {
       "detection_exists": true,
       "text_matches_detection": true,
-      "consensus": 2
+      "consensus": 1
     },
     "admin_label": null,
     "admin_note": null,
     "reviewed_at": null,
-    "created_at": "2026-12-01T13:26:16.209712+00:00",
-    "consensus": 2
+    "created_at": "2026-12-01T19:28:39.551432+00:00",
+    "consensus": 1
   },
   {
-    "id": "00b8dc39-bf01-44ed-8cfa-d9ece0e9699d",
+    "id": "3aa50113-82d7-407e-ad3b-96de2c7d4956",
     "detection_id": null,
     "type": "missed",
     "category": null,
@@ -35,7 +35,7 @@
     "text": "Payment processing surcharge",
     "selector": "#summary > div:nth-of-type(2) > div:nth-of-type(6) > span:nth-of-type(1)",
     "comment": "QA: v1 misses this wording",
-    "install_id": "d7308342-28af-4b0f-869e-b22f18f30984",
+    "install_id": "abfe4d68-9b30-4f6c-a58b-d7201116367a",
     "ruleset_version": 1,
     "status": "pending",
     "validation": {
@@ -46,11 +46,11 @@
     "admin_label": null,
     "admin_note": null,
     "reviewed_at": null,
-    "created_at": "2026-12-01T13:26:14.276904+00:00",
+    "created_at": "2026-12-01T19:28:37.455577+00:00",
     "consensus": 1
   },
   {
-    "id": "fcb5e4da-3f72-4275-a93f-cb1b33568bd6",
+    "id": "19212a67-b716-4608-845e-23470623bc51",
     "detection_id": null,
     "type": "missed",
     "category": null,
@@ -60,7 +60,7 @@
     "text": "Nah, I'd rather pay full price",
     "selector": "#offer-decline",
     "comment": "QA: v1 misses this wording",
-    "install_id": "d7308342-28af-4b0f-869e-b22f18f30984",
+    "install_id": "abfe4d68-9b30-4f6c-a58b-d7201116367a",
     "ruleset_version": 1,
     "status": "pending",
     "validation": {
@@ -71,11 +71,11 @@
     "admin_label": null,
     "admin_note": null,
     "reviewed_at": null,
-    "created_at": "2026-12-01T13:26:11.915063+00:00",
+    "created_at": "2026-12-01T19:28:34.815565+00:00",
     "consensus": 1
   },
   {
-    "id": "63905a07-e0b8-4f36-8a7b-bed61579c818",
+    "id": "7663653e-8521-446f-8859-3af53e971ad2",
     "detection_id": null,
     "type": "missed",
     "category": null,
@@ -85,7 +85,7 @@
     "text": "Almost gone — grab yours before it's too late",
     "selector": "#product-grid > article:nth-of-type(6) > p:nth-of-type(2) > span",
     "comment": "QA: v1 misses this wording",
-    "install_id": "d7308342-28af-4b0f-869e-b22f18f30984",
+    "install_id": "abfe4d68-9b30-4f6c-a58b-d7201116367a",
     "ruleset_version": 1,
     "status": "pending",
     "validation": {
@@ -96,32 +96,7 @@
     "admin_label": null,
     "admin_note": null,
     "reviewed_at": null,
-    "created_at": "2026-12-01T13:26:05.722306+00:00",
+    "created_at": "2026-12-01T19:28:28.259461+00:00",
     "consensus": 1
-  },
-  {
-    "id": "a51cc856-d10f-43e8-b7a6-cf0f42425de3",
-    "detection_id": "c43e2229-3b65-47d4-ae8d-bcf890e234b8",
-    "type": "incorrect",
-    "category": "fake_urgency",
-    "suggested_category": null,
-    "url": "http://localhost:8000/demo/clean.html",
-    "domain": "localhost",
-    "text": "Order within 2 hours for same-day dispatch",
-    "selector": "main > p:nth-of-type(3)",
-    "comment": null,
-    "install_id": "5d5617e4-82b0-4b67-89c2-82218049930f",
-    "ruleset_version": 1,
-    "status": "pending",
-    "validation": {
-      "detection_exists": true,
-      "text_matches_detection": true,
-      "consensus": 1
-    },
-    "admin_label": null,
-    "admin_note": null,
-    "reviewed_at": null,
-    "created_at": "2026-12-01T13:05:57.580123+00:00",
-    "consensus": 2
   }
 ]

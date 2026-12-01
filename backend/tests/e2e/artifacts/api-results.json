@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-01T13:37:38.655Z",
+  "when": "2026-12-01T19:32:05.875Z",
   "results": [
     {
       "id": "B1",
@@ -11,13 +11,13 @@
       "id": "B2",
       "name": "GET /api/rulesets/active -> ruleset doc",
       "ok": true,
-      "detail": "v2 rules=48"
+      "detail": "v2 rules=57"
     },
     {
       "id": "B3",
       "name": "POST /api/scans -> 201 with server ids",
       "ok": true,
-      "detail": "{\"scan_id\":\"74f25560-e3dc-4ba3-89fd-4aa89b4f0dbd\",\"detections\":[{\"id\":\"8ca94412-9254-418b-8a45-67b22ed07b14\",\"client_id\":\"d1\"}]}"
+      "detail": "{\"scan_id\":\"0668a615-5ae1-48c2-99e2-f8e82c412492\",\"detections\":[{\"id\":\"d922ba5f-1a5b-4040-97bb-3404dab088cb\",\"client_id\":\"d1\"}]}"
     },
     {
       "id": "B3b",
@@ -40,8 +40,8 @@
     {
       "id": "B3e",
       "name": "POST /api/scans non-http url (javascript:) -> 422 [hardening; admin only links http(s) so not exploitable]",
-      "ok": false,
-      "detail": "201 {\"scan_id\":\"ee4b2d8e-6f58-42b0-ab5b-68ad213b7b9a\",\"detections\":[]}"
+      "ok": true,
+      "detail": "422 {\"detail\":\"url: String should match pattern '^[hH][tT][tT][pP][sS]?://\\\\S+$'\",\"errors\":[{\"loc\":[\"bod"
     },
     {
       "id": "B4",
@@ -137,7 +137,7 @@
       "id": "B11",
       "name": "POST /api/explain -> explanation (Groq configured)",
       "ok": true,
-      "detail": "Saying “Only 3 left” creates a false sense of urgency, making you feel you must buy immediately before the item runs out. Check the actual i"
+      "detail": "Saying “Only 3 left” creates urgency and may make you buy before you’ve compared options, even if the inventory count isn’t accurate. Check "
     },
     {
       "id": "B11b",
@@ -215,7 +215,7 @@
       "id": "B13",
       "name": "GET /api/scans pagination (limit/offset, distinct pages, items include detections)",
       "ok": true,
-      "detail": "total=85"
+      "detail": "total=34"
     },
     {
       "id": "B13b",
@@ -245,7 +245,7 @@
       "id": "B14b",
       "name": "GET /api/feedback?category filter",
       "ok": true,
-      "detail": "n=40 cats=null/scarcity,scarcity/null,scarcity/fake_urgency,fake_urgency/scarcity"
+      "detail": "n=33 cats=null/scarcity,scarcity/null,scarcity/fake_urgency"
     },
     {
       "id": "B14c",
@@ -257,7 +257,7 @@
       "id": "B15",
       "name": "GET /api/admin/dataset filters + counts_by_label",
       "ok": true,
-      "detail": "{\"fake_urgency\":16,\"scarcity\":18,\"confirmshaming\":17,\"hidden_costs\":17,\"forced_action\":16,\"none\":34}"
+      "detail": "{\"fake_urgency\":16,\"scarcity\":18,\"confirmshaming\":16,\"hidden_costs\":17,\"forced_action\":16,\"none\":34}"
     },
     {
       "id": "B16",
@@ -281,13 +281,13 @@
       "id": "B16d",
       "name": "activate the already-active version -> no error, still active",
       "ok": true,
-      "detail": "200 {\"version\":2,\"status\":\"active\",\"rule_count\":48,\"enabled_rule_count\":48,\"threshold\":0.5,\"parent_versi"
+      "detail": "200 {\"version\":2,\"status\":\"active\",\"rule_count\":57,\"enabled_rule_count\":57,\"threshold\":0.5,\"parent_versi"
     },
     {
       "id": "B17",
       "name": "GET /api/admin/evaluations ordered by created_at with per-category metrics",
       "ok": true,
-      "detail": "n=6"
+      "detail": "n=3"
     },
     {
       "id": "B18",

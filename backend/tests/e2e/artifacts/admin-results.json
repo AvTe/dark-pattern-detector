@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-01T13:33:22.791Z",
+  "when": "2026-12-01T19:31:31.837Z",
   "results": [
     {
       "id": "C1a",
@@ -29,25 +29,25 @@
       "id": "C2a",
       "name": "overview KPIs match /api/admin/stats",
       "ok": true,
-      "detail": "{\"ui\":{\"scans\":\"75\",\"detections\":\"196\",\"pending\":\"16\",\"dataset\":\"113\",\"active\":\"v1\"},\"api\":{\"scans\":75,\"detections\":196,\"feedback\":18,\"pending\":16,\"approved\":1,\"rejected\":1,\"dataset\":113,\"active\":1}}"
+      "detail": "{\"ui\":{\"scans\":\"22\",\"detections\":\"45\",\"pending\":\"7\",\"dataset\":\"112\",\"active\":\"v1\"},\"api\":{\"scans\":22,\"detections\":45,\"feedback\":7,\"pending\":7,\"approved\":0,\"rejected\":0,\"dataset\":112,\"active\":1}}"
     },
     {
       "id": "C2b",
       "name": "API stats match Postgres row counts",
       "ok": true,
-      "detail": "db=75,196,16,113 api={\"scans\":75,\"detections\":196,\"feedback\":18,\"pending\":16,\"approved\":1,\"rejected\":1,\"dataset\":113}"
+      "detail": "db=22,45,7,112 api={\"scans\":22,\"detections\":45,\"feedback\":7,\"pending\":7,\"approved\":0,\"rejected\":0,\"dataset\":112}"
     },
     {
       "id": "C2c",
       "name": "detections_by_category sums to total detections",
       "ok": true,
-      "detail": "196 vs 196"
+      "detail": "45 vs 45"
     },
     {
       "id": "C2d",
       "name": "feedback_by_day has 14 real days and sums <= total feedback",
       "ok": true,
-      "detail": "days=14 sum=18 total=18"
+      "detail": "days=14 sum=7 total=7"
     },
     {
       "id": "C3",
@@ -101,7 +101,7 @@
       "id": "C4a",
       "name": "history pager total == API total",
       "ok": true,
-      "detail": "1–20 of 75 vs 75"
+      "detail": "1–20 of 22 vs 22"
     },
     {
       "id": "C4b",
@@ -113,7 +113,7 @@
       "id": "C4c",
       "name": "history next page",
       "ok": true,
-      "detail": "21–40 of 75"
+      "detail": "21–22 of 22"
     },
     {
       "id": "C4d",
@@ -129,45 +129,45 @@
     },
     {
       "id": "C5a",
-      "name": "feedback status filter 'Pending' total == API (16)",
+      "name": "feedback status filter 'Pending' total == API (7)",
       "ok": true,
-      "detail": "1–16 of 16"
+      "detail": "1–7 of 7"
     },
     {
       "id": "C5a",
-      "name": "feedback status filter 'Approved' total == API (1)",
+      "name": "feedback status filter 'Approved' total == API (0)",
       "ok": true,
-      "detail": "1–1 of 1"
+      "detail": "rect\nIncorrect\nWrong category\nMissed pattern\nAll categories\nFake Urgency\nScarcity\nConfirmshaming\nHidden Costs\nForced Action\nNo feedback matches these filters\n\nTry a different status, type or category."
     },
     {
       "id": "C5a",
-      "name": "feedback status filter 'Rejected' total == API (1)",
+      "name": "feedback status filter 'Rejected' total == API (0)",
       "ok": true,
-      "detail": "1–1 of 1"
+      "detail": "rect\nIncorrect\nWrong category\nMissed pattern\nAll categories\nFake Urgency\nScarcity\nConfirmshaming\nHidden Costs\nForced Action\nNo feedback matches these filters\n\nTry a different status, type or category."
     },
     {
       "id": "C5a",
-      "name": "feedback status filter 'All' total == API (18)",
+      "name": "feedback status filter 'All' total == API (7)",
       "ok": true,
-      "detail": "1–18 of 18"
+      "detail": "1–7 of 7"
     },
     {
       "id": "C5b",
       "name": "feedback type filter (Missed pattern)",
       "ok": true,
-      "detail": "[\"Missed pattern\",\"Missed pattern\",\"Missed pattern\",\"Missed pattern\"]"
+      "detail": "[\"Missed pattern\",\"Missed pattern\",\"Missed pattern\"]"
     },
     {
       "id": "C5c",
       "name": "feedback category filter (Forced Action)",
       "ok": true,
-      "detail": "[\"Forced Action\",\"Forced Action\"] api=2"
+      "detail": "[\"Forced Action\"] api=1"
     },
     {
       "id": "C5d",
       "name": "feedback drawer shows text, type, url, checks, label select, approve/reject",
       "ok": true,
-      "detail": "Feedback | Pending | Order within 2 hours for same-day dispatch | Type | Incorrect | Detected as | Fake Urgency | Suggested | — | Page | http://localhost:8000/demo/clean.html | Selector | body > main > div > div > section:nth-of-type(2) > p:nth-of-type(1) | User comment | — | Consensus | 2 matching report(s) | Ruleset | v1 | Received | 1 "
+      "detail": "Feedback | Pending | Order within 2 hours for same-day dispatch | Type | Incorrect | Detected as | Fake Urgency | Suggested | — | Page | http://localhost:8000/demo/clean.html | Selector | body > main > div > div > section:nth-of-type(2) > p:nth-of-type(1) | User comment | — | Consensus | 1 matching report(s) | Ruleset | v1 | Received | 2 "
     },
     {
       "id": "C5e",
@@ -179,13 +179,13 @@
       "id": "C6a",
       "name": "dataset label counts == API counts_by_label",
       "ok": true,
-      "detail": "{\"ui\":[[\"Fake Urgency\",\"16\"],[\"Scarcity\",\"16\"],[\"Confirmshaming\",\"16\"],[\"Hidden Costs\",\"16\"],[\"Forced Action\",\"16\"],[\"Not a dark pattern\",\"33\"]],\"api\":{\"fake_urgency\":16,\"scarcity\":16,\"confirmshaming\":16,\"hidden_costs\":16,\"forced_action\":16,\"none\":33}}"
+      "detail": "{\"ui\":[[\"Fake Urgency\",\"16\"],[\"Scarcity\",\"16\"],[\"Confirmshaming\",\"15\"],[\"Hidden Costs\",\"16\"],[\"Forced Action\",\"16\"],[\"Not a dark pattern\",\"33\"]],\"api\":{\"fake_urgency\":16,\"scarcity\":16,\"confirmshaming\":15,\"hidden_costs\":16,\"forced_action\":16,\"none\":33}}"
     },
     {
       "id": "C6b",
       "name": "dataset source filter 'From feedback'",
       "ok": true,
-      "detail": "[\"Feedback\"] api=1"
+      "detail": "[] api=0"
     },
     {
       "id": "C6c",
@@ -203,13 +203,13 @@
       "id": "C7a",
       "name": "rules drawer lists rules with pattern/weight",
       "ok": true,
-      "detail": "Ruleset v1 |  | 39 rules · 39 enabled · threshold 0.50. Patterns are case-insensitive regular expressions. |  | Fake Urgency | fake_urgency.ends_in_timer | 0.80 | \\b(ends?|expires?|ending|closes?)\\s+in\\s+\\d{1,2}\\s*"
+      "detail": "Ruleset v1 |  | 49 rules · 49 enabled · threshold 0.50. Patterns are case-insensitive regular expressions. |  | Fake Urgency | fake_urgency.ends_in_timer | 0.80 | \\b(ends?|expires?|ending|closes?)\\s+in\\s+\\d{1,2}\\s*"
     },
     {
-      "id": "C7b",
-      "name": "performance chart/table present with evaluations",
+      "id": "C7e",
+      "name": "fresh DB: performance card shows 'No evaluations yet' empty state",
       "ok": true,
-      "detail": "evaluations=3"
+      "detail": ""
     },
     {
       "id": "D6",
@@ -248,12 +248,6 @@
       "detail": "Feedback rejected. It won't be used for training."
     },
     {
-      "id": "D6e",
-      "name": "approving a 2nd report with identical text+label succeeds without duplicating the dataset entry",
-      "ok": true,
-      "detail": "200 {\"id\":\"a51cc856-d10f-43e8-b7a6-cf0f42425de3\",\"detection_id\":\"c43e2229-3b65-47d4-ae8d-bcf890e234b8\",\"type\":\"incorrect\",\"category\":\"fake_urgency\",\"sugge dataset 118->118"
-    },
-    {
       "id": "D6d",
       "name": "re-reviewing approved feedback -> 409",
       "ok": true,
@@ -269,13 +263,13 @@
       "id": "D7b",
       "name": "draft evaluation improves macro F1 over active",
       "ok": true,
-      "detail": "active v1 P/R/F1=0.975/0.894/0.9317 -> draft v2 0.9889/1/0.9943"
+      "detail": "active v1 P/R/F1=0.975/0.9043/0.9378 -> draft v2 0.9889/1/0.9943"
     },
     {
       "id": "C7c",
       "name": "Evaluate button stores a new evaluation",
       "ok": true,
-      "detail": "5 -> 6"
+      "detail": "2 -> 3"
     },
     {
       "id": "C7d",
@@ -401,19 +395,19 @@
       "id": "C13",
       "name": "API down: overview shows an error state",
       "ok": true,
-      "detail": "{\"view\":\"Couldn't load this\\n\\nCan't reach the API. Check that the server is running.\\n\\nTry again\",\"status\":\"API online · v2 active\"}"
+      "detail": "{\"view\":\"Couldn't load this\\n\\nCan't reach the API. Check that the server is running.\\n\\nTry again\",\"status\":\"API offline\"}"
     },
     {
       "id": "C13",
       "name": "API down: feedback shows an error state",
-      "ok": false,
-      "detail": "{\"view\":\"Only approved feedback enters the dataset. Every report starts as pending after automatic checks (required fields, duplicates, rate limits). Approving stores the text with the label you choose; rejecting keeps it for audit but never trains on it.\\n\\nPending\\nApproved\\nRejected\\nAll\\nAll types\\nCorrect\\nInco\",\"status\":\"API online · v2 active\"}"
+      "ok": true,
+      "detail": "{\"view\":\"Only approved feedback enters the dataset. Every report starts as pending after automatic checks (required fields, duplicates, rate limits). Approving stores the text with the label you choose; rejecting keeps it for audit but never trains on it.\\n\\nPending\\nApproved\\nRejected\\nAll\\nAll types\\nCorrect\\nIncorrect\\nWrong category\\nMissed pattern\\nAll categories\\nFake Urgency\\nScarcity\\nConfirmshaming\\nHidden Costs\\nForced Action\\nCouldn't load this\\n\\nCan't reach the API. Check that the server is running.\\n\\nTry again\",\"status\":\"API offline\"}"
     },
     {
       "id": "C13",
       "name": "API down: rulesets shows an error state",
-      "ok": false,
-      "detail": "{\"view\":\"Improve detection\\n\\nCreates a draft from the active ruleset: rule weights are re-tuned against the dataset, rules with repeated false positives are disabled, and approved missed patterns become new rules. The draft is evaluated next to the active version — nothing changes for users until you activate\",\"status\":\"API online · v2 active\"}"
+      "ok": true,
+      "detail": "{\"view\":\"Improve detection\\n\\nCreates a draft from the active ruleset: rule weights are re-tuned against the dataset, rules with repeated false positives are disabled, and approved missed patterns become new rules. The draft is evaluated next to the active version — nothing changes for users until you activate it.\\n\\nBuild new version from dataset\\nVersions\\n\\nScores are macro averages from each version's latest evaluation.\\n\\nCouldn't load this\\n\\nCan't reach the API. Check that the server is running.\\n\\nTry again\",\"status\":\"API offline\"}"
     },
     {
       "id": "C14",
@@ -425,42 +419,35 @@
   "metrics": {
     "overview": {
       "ui": {
-        "scans": "75",
-        "detections": "196",
-        "pending": "16",
-        "dataset": "113",
+        "scans": "22",
+        "detections": "45",
+        "pending": "7",
+        "dataset": "112",
         "active": "v1"
       },
       "api": {
-        "scans": 75,
-        "detections": 196,
-        "feedback": 18,
-        "pending": 16,
-        "approved": 1,
-        "rejected": 1,
-        "dataset": 113
+        "scans": 22,
+        "detections": 45,
+        "feedback": 7,
+        "pending": 7,
+        "approved": 0,
+        "rejected": 0,
+        "dataset": 112
       }
     },
     "versionsBefore": [
       {
         "version": 1,
         "status": "active",
-        "eval": {
-          "id": 3,
-          "dataset_size": 112,
-          "precision": 0.9875,
-          "recall": 0.9367,
-          "f1": 0.9612,
-          "created_at": "2026-12-01T13:22:17.302024+00:00"
-        }
+        "eval": null
       }
     ],
-    "buildPanel": "Improve detection\n\nCreates a draft from the active ruleset: rule weights are re-tuned against the dataset, rules with repeated false positives are disabled, and approved missed patterns become new rules. The draft is evaluated next to the active version — nothing changes for users until you activate it.\n\nBuild new version from dataset\nDraft v2 built from v1\n\n48 rules. Compared with Active v1. Both scored on the same 118 dataset entries.\n\nView rules\nActivate\nCHANGELOG · 40 CHANGES\nRaised the weight of rule fake_urgency.sale_ends (Fake Urgency) from 0.75 to 0.80 (5 correct and 0 incorrect matches in the dataset, smoothed precision 0.86).\nRaised the weight of rule fake_urgency.hurry (Fake Urgency) from 0.60 to 0.68 (2 correct and 0 incorrect matches in the dataset, smoothed precision 0.75).\nRaised the weight of rule fake_urgency.limited_time (Fake Urgency) from 0.60 to 0.63 (1 correct and 0 incorrect matches in the dataset, smoothed precision 0.67).\nLowered the weight of rule fake_urgency.order_within (Fake Urgency) from 0.55 to 0.44 (0 correct and 1 incorrect match in the dataset, smoothed precision 0.33).\nLowered the weight of rule fake_urgency.last_chance (Fake Urgency) from 0.70 to 0.68 (1 correct and 0 incorrect matches in the dataset, smoothed precision 0.67).\nRaised the weight of rule fake_urgency.dont_miss_out (Fake Urgency) from 0.55 to 0.61 (1 correct and 0 incorrect matches in the dataset, smoothed precision 0.67).\nRaised the weight of rule fake_urgency.today_only (Fa",
+    "buildPanel": "Improve detection\n\nCreates a draft from the active ruleset: rule weights are re-tuned against the dataset, rules with repeated false positives are disabled, and approved missed patterns become new rules. The draft is evaluated next to the active version — nothing changes for users until you activate it.\n\nBuild new version from dataset\nDraft v2 built from v1\n\n57 rules. Compared with Active v1. Both scored on the same 117 dataset entries.\n\nView rules\nActivate\nCHANGELOG · 41 CHANGES\nRaised the weight of rule fake_urgency.sale_ends (Fake Urgency) from 0.75 to 0.80 (5 correct and 0 incorrect matches in the dataset, smoothed precision 0.86).\nRaised the weight of rule fake_urgency.hurry (Fake Urgency) from 0.60 to 0.68 (2 correct and 0 incorrect matches in the dataset, smoothed precision 0.75).\nRaised the weight of rule fake_urgency.limited_time (Fake Urgency) from 0.60 to 0.63 (1 correct and 0 incorrect matches in the dataset, smoothed precision 0.67).\nLowered the weight of rule fake_urgency.order_within (Fake Urgency) from 0.55 to 0.44 (0 correct and 1 incorrect match in the dataset, smoothed precision 0.33).\nLowered the weight of rule fake_urgency.last_chance (Fake Urgency) from 0.70 to 0.68 (1 correct and 0 incorrect matches in the dataset, smoothed precision 0.67).\nRaised the weight of rule fake_urgency.dont_miss_out (Fake Urgency) from 0.55 to 0.61 (1 correct and 0 incorrect matches in the dataset, smoothed precision 0.67).\nRaised the weight of rule fake_urgency.today_only (Fa",
     "draft": {
       "version": 2,
       "status": "draft",
-      "rule_count": 48,
-      "enabled_rule_count": 48,
+      "rule_count": 57,
+      "enabled_rule_count": 57,
       "threshold": 0.5,
       "parent_version": 1,
       "changelog": [
@@ -495,73 +482,74 @@
         "Lowered the weight of rule forced_action.no_guest_checkout (Forced Action) from 0.80 to 0.73 (1 correct and 0 incorrect matches in the dataset, smoothed precision 0.67).",
         "Raised the weight of rule forced_action.app_required (Forced Action) from 0.70 to 0.72 (2 correct and 0 incorrect matches in the dataset, smoothed precision 0.75).",
         "Raised the weight of rule forced_action.subscribe_to_continue (Forced Action) from 0.70 to 0.75 (3 correct and 0 incorrect matches in the dataset, smoothed precision 0.80).",
+        "Raised the weight of rule forced_action.auth_wall (Forced Action) from 0.60 to 0.72 (4 correct and 0 incorrect matches in the dataset, smoothed precision 0.83).",
+        "Raised the weight of rule hidden_costs.surcharge_fees (Hidden Costs) from 0.65 to 0.66 (1 correct and 0 incorrect matches in the dataset, smoothed precision 0.67).",
         "Added rule fake_urgency.learned_03062d56 (Fake Urgency) learned from the labeled seed dataset to catch “Your cart is reserved for 15:00 minutes”, which no existing rule detected.",
         "Added rule scarcity.learned_e9e4c280 (Scarcity) learned from the labeled seed dataset to catch “Just 4 seats remaining on this flight”, which no existing rule detected.",
         "Added rule confirmshaming.learned_2be51660 (Confirmshaming) learned from the labeled seed dataset to catch “No, I don't want to save 15%”, which no existing rule detected.",
         "Added rule hidden_costs.learned_66620a42 (Hidden Costs) learned from the labeled seed dataset to catch “Mandatory cleaning fee: $85”, which no existing rule detected.",
         "Added rule forced_action.learned_43bbe06b (Forced Action) learned from the labeled seed dataset to catch “Share your contacts to continue”, which no existing rule detected.",
-        "Added rule confirmshaming.learned_4ced6651 (Confirmshaming) learned from validated user feedback to catch “Black Friday Unlocked.”, which no existing rule detected.",
         "Added rule scarcity.learned_45886754 (Scarcity) learned from validated user feedback to catch “Almost gone — grab yours before it's too late”, which no existing rule detected.",
         "Added rule confirmshaming.learned_70de007c (Confirmshaming) learned from validated user feedback to catch “Nah, I'd rather pay full price”, which no existing rule detected.",
         "Added rule hidden_costs.learned_43357344 (Hidden Costs) learned from validated user feedback to catch “Payment processing surcharge”, which no existing rule detected."
       ],
-      "created_at": "2026-12-01T13:32:48.402444+00:00",
+      "created_at": "2026-12-01T19:30:53.471103+00:00",
       "latest_evaluation": {
-        "id": 4,
-        "dataset_size": 118,
+        "id": 1,
+        "dataset_size": 117,
         "precision": 0.9889,
         "recall": 1,
         "f1": 0.9943,
-        "created_at": "2026-12-01T13:32:48.414408+00:00"
+        "created_at": "2026-12-01T19:30:53.483101+00:00"
       }
     },
     "activeBefore": {
       "version": 1,
       "status": "active",
-      "rule_count": 39,
-      "enabled_rule_count": 39,
+      "rule_count": 49,
+      "enabled_rule_count": 49,
       "threshold": 0.5,
       "parent_version": null,
       "changelog": [
         "Initial ruleset v1 loaded from extension/rules/default.json."
       ],
-      "created_at": "2026-12-01T13:03:34.787018+00:00",
+      "created_at": "2026-12-01T19:27:19.988505+00:00",
       "latest_evaluation": {
-        "id": 5,
-        "dataset_size": 118,
+        "id": 2,
+        "dataset_size": 117,
         "precision": 0.975,
-        "recall": 0.894,
-        "f1": 0.9317,
-        "created_at": "2026-12-01T13:32:48.422310+00:00"
+        "recall": 0.9043,
+        "f1": 0.9378,
+        "created_at": "2026-12-01T19:30:53.494712+00:00"
       }
     },
     "versionsAfter": [
       {
         "version": 2,
         "status": "active",
-        "rules": 48,
-        "enabled": 48,
+        "rules": 57,
+        "enabled": 57,
         "eval": {
-          "id": 6,
-          "dataset_size": 118,
+          "id": 3,
+          "dataset_size": 117,
           "precision": 0.9889,
           "recall": 1,
           "f1": 0.9943,
-          "created_at": "2026-12-01T13:32:49.749566+00:00"
+          "created_at": "2026-12-01T19:30:55.042524+00:00"
         }
       },
       {
         "version": 1,
         "status": "archived",
-        "rules": 39,
-        "enabled": 39,
+        "rules": 49,
+        "enabled": 49,
         "eval": {
-          "id": 5,
-          "dataset_size": 118,
+          "id": 2,
+          "dataset_size": 117,
           "precision": 0.975,
-          "recall": 0.894,
-          "f1": 0.9317,
-          "created_at": "2026-12-01T13:32:48.422310+00:00"
+          "recall": 0.9043,
+          "f1": 0.9378,
+          "created_at": "2026-12-01T19:30:53.494712+00:00"
         }
       }
     ],
