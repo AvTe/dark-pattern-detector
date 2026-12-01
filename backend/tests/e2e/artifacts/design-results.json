@@ -1,0 +1,77 @@
+{
+  "when": "2026-12-01T13:38:33.926Z",
+  "results": [
+    {
+      "id": "E1b",
+      "name": "popup text uses bundled Manrope (computed + loaded)",
+      "ok": true,
+      "detail": "{\"families\":[\"Manrope, system-ui, -apple-system, \\\"Segoe UI\\\", Roboto, sans-serif\"],\"loaded\":[\"Manrope\"],\"check\":true}"
+    },
+    {
+      "id": "E1c",
+      "name": "demo store uses Manrope",
+      "ok": true,
+      "detail": "{\"body\":\"Manrope, system-ui, -apple-system, \\\"Segoe UI\\\", Roboto, sans-serif\",\"loaded\":[\"Manrope\"]}"
+    },
+    {
+      "id": "E1d",
+      "name": "on-page overlay/tooltip font is Manrope",
+      "ok": false,
+      "detail": "overlay font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    },
+    {
+      "id": "E2",
+      "name": "popup dark: token contrast (text >= 4.5, UI/category >= 3)",
+      "ok": false,
+      "detail": "{\"--text on --bg\":17.74,\"--text on --surface\":16.59,\"--text-muted on --bg\":6.15,\"--text-muted on --surface\":5.75,\"--accent-contrast on --accent\":4.35,\"--accent on --surface\":4.23,\"--cat-fake_urgency on --surface\":5.5,\"--cat-scarcity on --surface\":6.73,\"--cat-confirmshaming on --surface\":5.4,\"--cat-hidden_costs on --surface\":6.85,\"--cat-forced_action on --surface\":4.24,\"--danger on --surface\":6.65,\"--success on --surface\":10.55}"
+    },
+    {
+      "id": "E3",
+      "name": "popup dark: no horizontally overflowing/clipped elements",
+      "ok": false,
+      "detail": "span.sr-only 65>1 | span.sr-only 94>1 | span.sr-only 65>1 | span.sr-only 94>1 | span.sr-only 65>1 | span.sr-only 94>1"
+    },
+    {
+      "id": "E3b",
+      "name": "popup dark: no horizontal scrollbar at 380px",
+      "ok": true,
+      "detail": "{\"sw\":380,\"w\":380}"
+    },
+    {
+      "id": "E2",
+      "name": "popup light: token contrast (text >= 4.5, UI/category >= 3)",
+      "ok": true,
+      "detail": "{\"--text on --bg\":17.13,\"--text on --surface\":18.7,\"--text-muted on --bg\":5.21,\"--text-muted on --surface\":5.68,\"--accent-contrast on --accent\":5.44,\"--accent on --surface\":5.44,\"--cat-fake_urgency on --surface\":5.1,\"--cat-scarcity on --surface\":3.05,\"--cat-confirmshaming on --surface\":4.12,\"--cat-hidden_costs on --surface\":3,\"--cat-forced_action on --surface\":7.27,\"--danger on --surface\":4.83,\"--success on --surface\":5.02}"
+    },
+    {
+      "id": "E3",
+      "name": "popup light: no horizontally overflowing/clipped elements",
+      "ok": false,
+      "detail": "span.sr-only 65>1 | span.sr-only 94>1 | span.sr-only 65>1 | span.sr-only 94>1 | span.sr-only 65>1 | span.sr-only 94>1"
+    },
+    {
+      "id": "E3b",
+      "name": "popup light: no horizontal scrollbar at 380px",
+      "ok": true,
+      "detail": "{\"sw\":380,\"w\":380}"
+    },
+    {
+      "id": "E2b",
+      "name": "admin dark: token contrast (text >= 4.5, UI/category >= 3)",
+      "ok": false,
+      "detail": "{\"--text on --bg\":17.74,\"--text on --surface\":16.59,\"--text-muted on --bg\":6.15,\"--text-muted on --surface\":5.75,\"--accent-contrast on --accent\":4.35,\"--accent on --surface\":4.23,\"--cat-fake_urgency on --surface\":5.5,\"--cat-scarcity on --surface\":6.73,\"--cat-confirmshaming on --surface\":5.4,\"--cat-hidden_costs on --surface\":6.85,\"--cat-forced_action on --surface\":4.24,\"--danger on --surface\":6.65,\"--success on --surface\":10.55}"
+    },
+    {
+      "id": "E2b",
+      "name": "admin light: token contrast (text >= 4.5, UI/category >= 3)",
+      "ok": true,
+      "detail": "{\"--text on --bg\":17.13,\"--text on --surface\":18.7,\"--text-muted on --bg\":5.21,\"--text-muted on --surface\":5.68,\"--accent-contrast on --accent\":5.44,\"--accent on --surface\":5.44,\"--cat-fake_urgency on --surface\":5.1,\"--cat-scarcity on --surface\":3.05,\"--cat-confirmshaming on --surface\":4.12,\"--cat-hidden_costs on --surface\":3,\"--cat-forced_action on --surface\":7.27,\"--danger on --surface\":4.83,\"--success on --surface\":5.02}"
+    },
+    {
+      "id": "E4",
+      "name": "category colours identical in popup, page overlay and admin (dark)",
+      "ok": true,
+      "detail": "{\"popupCats\":{\"fake_urgency\":\"#ef5a5a\",\"scarcity\":\"#cc9214\",\"confirmshaming\":\"#df5aa8\",\"hidden_costs\":\"#3aa6ea\",\"forced_action\":\"#8460ea\"},\"overlayCats\":{\"fake_urgency\":\"#ef5a5a\",\"scarcity\":\"#cc9214\",\"confirmshaming\":\"#df5aa8\",\"hidden_costs\":\"#3aa6ea\",\"forced_action\":\"#8460ea\"},\"adminCats\":{\"fake_urgency\":\"#ef5a5a\",\"scarcity\":\"#cc9214\",\"confirmshaming\":\"#df5aa8\",\"hidden_costs\":\"#3aa6ea\",\"forced_action\":\"#8460ea\"}}"
+    }
+  ]
+}

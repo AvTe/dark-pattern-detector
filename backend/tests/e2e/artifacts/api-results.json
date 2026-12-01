@@ -1,0 +1,371 @@
+{
+  "when": "2026-12-01T13:37:38.655Z",
+  "results": [
+    {
+      "id": "B1",
+      "name": "GET /api/health",
+      "ok": true,
+      "detail": "{\"status\":\"ok\",\"db\":\"ok\"}"
+    },
+    {
+      "id": "B2",
+      "name": "GET /api/rulesets/active -> ruleset doc",
+      "ok": true,
+      "detail": "v2 rules=48"
+    },
+    {
+      "id": "B3",
+      "name": "POST /api/scans -> 201 with server ids",
+      "ok": true,
+      "detail": "{\"scan_id\":\"74f25560-e3dc-4ba3-89fd-4aa89b4f0dbd\",\"detections\":[{\"id\":\"8ca94412-9254-418b-8a45-67b22ed07b14\",\"client_id\":\"d1\"}]}"
+    },
+    {
+      "id": "B3b",
+      "name": "POST /api/scans missing url -> 422",
+      "ok": true,
+      "detail": "{\"detail\":\"url: Field required\",\"errors\":[{\"loc\":[\"body\",\"url\"],\"msg\":\"Field required\"}]}"
+    },
+    {
+      "id": "B3c",
+      "name": "POST /api/scans bad category -> 422",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B3d",
+      "name": "POST /api/scans confidence > 1 -> 422",
+      "ok": true,
+      "detail": "422"
+    },
+    {
+      "id": "B3e",
+      "name": "POST /api/scans non-http url (javascript:) -> 422 [hardening; admin only links http(s) so not exploitable]",
+      "ok": false,
+      "detail": "201 {\"scan_id\":\"ee4b2d8e-6f58-42b0-ab5b-68ad213b7b9a\",\"detections\":[]}"
+    },
+    {
+      "id": "B4",
+      "name": "POST /api/feedback correct -> 201 pending + validation flags",
+      "ok": true,
+      "detail": "{\"detection_exists\":true,\"text_matches_detection\":true,\"consensus\":1}"
+    },
+    {
+      "id": "B5",
+      "name": "duplicate feedback -> 409 with detail",
+      "ok": true,
+      "detail": "{\"detail\":\"You already sent this feedback in the last 24 hours.\"}"
+    },
+    {
+      "id": "B6a",
+      "name": "correct without category -> 422 readable detail",
+      "ok": true,
+      "detail": "{\"detail\":\"Feedback of type 'correct' needs the detected category.\"}"
+    },
+    {
+      "id": "B6b",
+      "name": "wrong_category without suggested -> 422",
+      "ok": true,
+      "detail": "{\"detail\":\"Feedback of type 'wrong_category' needs a suggested_category.\"}"
+    },
+    {
+      "id": "B6c",
+      "name": "wrong_category suggested == category -> 422",
+      "ok": true,
+      "detail": "{\"detail\":\"suggested_category must differ from the detected category.\"}"
+    },
+    {
+      "id": "B6d",
+      "name": "text < 3 chars -> 422",
+      "ok": true,
+      "detail": "{\"detail\":\"text must be between 3 and 500 characters.\"}"
+    },
+    {
+      "id": "B6e",
+      "name": "text > 500 chars -> 422",
+      "ok": true,
+      "detail": "422"
+    },
+    {
+      "id": "B6f",
+      "name": "invalid type -> 422",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B6g",
+      "name": "missed with suggested_category 'none' -> 422 (not a category)",
+      "ok": true,
+      "detail": "422 {\"detail\":\"suggested_category: Input should be 'fake_urgency', 'scarcity', 'confirmshaming', 'hidden_costs' or 'forced_a"
+    },
+    {
+      "id": "B7",
+      "name": "missed -> 201, text normalised",
+      "ok": true,
+      "detail": "\"QA missed phrase\""
+    },
+    {
+      "id": "B7b",
+      "name": "missed duplicate (same text, case-insensitive) -> 409",
+      "ok": true,
+      "detail": "409"
+    },
+    {
+      "id": "B8",
+      "name": "unknown detection_id -> accepted with soft flag",
+      "ok": true,
+      "detail": "{\"detection_exists\":false,\"text_matches_detection\":null,\"consensus\":1,\"unknown_detection_id\":\"00000000-0000-0000-0000-000000000000\"}"
+    },
+    {
+      "id": "B9",
+      "name": "HTML in text is stored as plain text (no server-side crash)",
+      "ok": true,
+      "detail": "201"
+    },
+    {
+      "id": "B9b",
+      "name": "admin feedback list + drawer render HTML text inertly (no stored XSS)",
+      "ok": true,
+      "detail": "{\"visible\":1,\"xss\":false,\"imgs\":0}"
+    },
+    {
+      "id": "B10",
+      "name": "rate limit: > 30 feedback per install per hour -> 429",
+      "ok": true,
+      "detail": "26 accepted before limit (plus earlier rows), 6x 429: Too much feedback from this install: the limit is 30 per hour."
+    },
+    {
+      "id": "B11",
+      "name": "POST /api/explain -> explanation (Groq configured)",
+      "ok": true,
+      "detail": "Saying “Only 3 left” creates a false sense of urgency, making you feel you must buy immediately before the item runs out. Check the actual i"
+    },
+    {
+      "id": "B11b",
+      "name": "POST /api/explain invalid body -> 422",
+      "ok": true,
+      "detail": "422"
+    },
+    {
+      "id": "B12",
+      "name": "/api/admin/stats without/with wrong key -> 401",
+      "ok": true,
+      "detail": "401/401"
+    },
+    {
+      "id": "B12",
+      "name": "/api/scans without/with wrong key -> 401",
+      "ok": true,
+      "detail": "401/401"
+    },
+    {
+      "id": "B12",
+      "name": "/api/feedback without/with wrong key -> 401",
+      "ok": true,
+      "detail": "401/401"
+    },
+    {
+      "id": "B12",
+      "name": "/api/admin/dataset without/with wrong key -> 401",
+      "ok": true,
+      "detail": "401/401"
+    },
+    {
+      "id": "B12",
+      "name": "/api/admin/rulesets without/with wrong key -> 401",
+      "ok": true,
+      "detail": "401/401"
+    },
+    {
+      "id": "B12",
+      "name": "/api/admin/rulesets/2 without/with wrong key -> 401",
+      "ok": true,
+      "detail": "401/401"
+    },
+    {
+      "id": "B12",
+      "name": "/api/admin/evaluations without/with wrong key -> 401",
+      "ok": true,
+      "detail": "401/401"
+    },
+    {
+      "id": "B12b",
+      "name": "POST /api/admin/rulesets/build without key -> 401",
+      "ok": true,
+      "detail": "401"
+    },
+    {
+      "id": "B12b",
+      "name": "POST /api/admin/rulesets/2/evaluate without key -> 401",
+      "ok": true,
+      "detail": "401"
+    },
+    {
+      "id": "B12b",
+      "name": "POST /api/admin/rulesets/2/activate without key -> 401",
+      "ok": true,
+      "detail": "401"
+    },
+    {
+      "id": "B12b",
+      "name": "PATCH /api/admin/feedback/x without key -> 401",
+      "ok": true,
+      "detail": "401"
+    },
+    {
+      "id": "B13",
+      "name": "GET /api/scans pagination (limit/offset, distinct pages, items include detections)",
+      "ok": true,
+      "detail": "total=85"
+    },
+    {
+      "id": "B13b",
+      "name": "GET /api/scans?domain filter",
+      "ok": true,
+      "detail": "n=1"
+    },
+    {
+      "id": "B13c",
+      "name": "GET /api/scans bad paging params -> 422",
+      "ok": true,
+      "detail": "limit=0:422 limit=1e5:422 offset=-1:422"
+    },
+    {
+      "id": "B13d",
+      "name": "GET /api/scans injection-like domain -> 200 empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B14",
+      "name": "GET /api/feedback filters status+type",
+      "ok": true,
+      "detail": "n=28"
+    },
+    {
+      "id": "B14b",
+      "name": "GET /api/feedback?category filter",
+      "ok": true,
+      "detail": "n=40 cats=null/scarcity,scarcity/null,scarcity/fake_urgency,fake_urgency/scarcity"
+    },
+    {
+      "id": "B14c",
+      "name": "GET /api/feedback?status=bogus -> 422",
+      "ok": true,
+      "detail": "422"
+    },
+    {
+      "id": "B15",
+      "name": "GET /api/admin/dataset filters + counts_by_label",
+      "ok": true,
+      "detail": "{\"fake_urgency\":16,\"scarcity\":18,\"confirmshaming\":17,\"hidden_costs\":17,\"forced_action\":16,\"none\":34}"
+    },
+    {
+      "id": "B16",
+      "name": "GET /api/admin/rulesets list fields",
+      "ok": true,
+      "detail": "v2:active,v1:archived"
+    },
+    {
+      "id": "B16b",
+      "name": "GET /api/admin/rulesets/999 -> 404",
+      "ok": true,
+      "detail": "{\"detail\":\"Ruleset v999 not found.\"}"
+    },
+    {
+      "id": "B16c",
+      "name": "evaluate/activate unknown version -> 404",
+      "ok": true,
+      "detail": "404/404"
+    },
+    {
+      "id": "B16d",
+      "name": "activate the already-active version -> no error, still active",
+      "ok": true,
+      "detail": "200 {\"version\":2,\"status\":\"active\",\"rule_count\":48,\"enabled_rule_count\":48,\"threshold\":0.5,\"parent_versi"
+    },
+    {
+      "id": "B17",
+      "name": "GET /api/admin/evaluations ordered by created_at with per-category metrics",
+      "ok": true,
+      "detail": "n=6"
+    },
+    {
+      "id": "B18",
+      "name": "PATCH unknown feedback -> 404",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "id": "B18b",
+      "name": "PATCH invalid status -> 422",
+      "ok": true,
+      "detail": "422"
+    },
+    {
+      "id": "B18c",
+      "name": "PATCH invalid label -> 422",
+      "ok": true,
+      "detail": "422"
+    },
+    {
+      "id": "B18d",
+      "name": "PATCH reject -> 200, status rejected, reviewed_at set",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "id": "B19",
+      "name": "CORS preflight from chrome-extension:// allowed",
+      "ok": true,
+      "detail": "200 chrome-extension://abcdefghijklmnopabcdefghijklmnop"
+    },
+    {
+      "id": "B19b",
+      "name": "CORS preflight from arbitrary web origin not allowed",
+      "ok": true,
+      "detail": "400 null"
+    },
+    {
+      "id": "B20",
+      "name": "GET /admin/ served",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "id": "B20",
+      "name": "GET /demo/ served",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "id": "B20",
+      "name": "GET /demo/index.html served",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "id": "B20",
+      "name": "GET /docs served",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "id": "B20",
+      "name": "GET /design-system/tokens.css served",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "id": "B20",
+      "name": "GET /design-system/fonts/Manrope-Variable.woff2 served",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "id": "B20b",
+      "name": "unknown /api route -> 404 JSON",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

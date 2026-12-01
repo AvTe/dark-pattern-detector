@@ -1,0 +1,580 @@
+{
+  "when": "2026-12-01T13:26:25.529Z",
+  "extId": "ipkbomdhdcfijdeobgehlonmamonojlc",
+  "results": [
+    {
+      "id": "A1",
+      "name": "extension loads without manifest/runtime errors",
+      "ok": true,
+      "detail": "{\"manifest\":[],\"runtime\":[]}"
+    },
+    {
+      "id": "A2",
+      "name": "index: popup status connected",
+      "ok": true,
+      "detail": "Connected · Rules v1"
+    },
+    {
+      "id": "A2.index",
+      "name": "index: detects Fake Urgency /Flash sale ends in/i",
+      "ok": true,
+      "detail": "98% \"Flash sale ends in 09:56\""
+    },
+    {
+      "id": "A2.index",
+      "name": "index: detects Scarcity /Only 2 left in stock/i",
+      "ok": true,
+      "detail": "88% \"Only 2 left in stock\""
+    },
+    {
+      "id": "A2.index",
+      "name": "index: detects Scarcity /14 people are viewing/i",
+      "ok": true,
+      "detail": "75% \"14 people are viewing this right now\""
+    },
+    {
+      "id": "A2.index",
+      "name": "index: detects Confirmshaming /No thanks, I don.t like saving money/i",
+      "ok": true,
+      "detail": "99% \"No thanks, I don't like saving money\""
+    },
+    {
+      "id": "A2.index",
+      "name": "index: does NOT flag /Almost gone/i",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A3",
+      "name": "index: on-page highlight boxes rendered (4/4)",
+      "ok": true,
+      "detail": "tags=Fake Urgency 98% | Scarcity 88% | Scarcity 75% | Confirmshaming 99%"
+    },
+    {
+      "id": "A4",
+      "name": "index: every item shows category, text, confidence %, reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A5",
+      "name": "index: summary shows count + risk + 5 category bars",
+      "ok": true,
+      "detail": "kpi=4 risk=High risk"
+    },
+    {
+      "id": "A2",
+      "name": "product: popup status connected",
+      "ok": true,
+      "detail": "Connected · Rules v1"
+    },
+    {
+      "id": "A2.product",
+      "name": "product: detects Fake Urgency /Offer expires in/i",
+      "ok": true,
+      "detail": "99% \"Hurry! Offer expires in 04:59:11\""
+    },
+    {
+      "id": "A2.product",
+      "name": "product: detects Scarcity /only 3 left/i",
+      "ok": true,
+      "detail": "88% \"Selling fast — only 3 left\""
+    },
+    {
+      "id": "A2.product",
+      "name": "product: detects Scarcity /23 people bought this/i",
+      "ok": true,
+      "detail": "70% \"23 people bought this in the last hour\""
+    },
+    {
+      "id": "A2.product",
+      "name": "product: does NOT flag /Nah, I.d rather pay full price/i",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A3",
+      "name": "product: on-page highlight boxes rendered (3/3)",
+      "ok": true,
+      "detail": "tags=Fake Urgency 99% | Scarcity 88% | Scarcity 70%"
+    },
+    {
+      "id": "A4",
+      "name": "product: every item shows category, text, confidence %, reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A5",
+      "name": "product: summary shows count + risk + 5 category bars",
+      "ok": true,
+      "detail": "kpi=3 risk=Medium risk"
+    },
+    {
+      "id": "A2",
+      "name": "cart: popup status connected",
+      "ok": true,
+      "detail": "Connected · Rules v1"
+    },
+    {
+      "id": "A2.cart",
+      "name": "cart: does NOT flag /./",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A3",
+      "name": "cart: on-page highlight boxes rendered (0/0)",
+      "ok": true,
+      "detail": "tags="
+    },
+    {
+      "id": "A4",
+      "name": "cart: every item shows category, text, confidence %, reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A5",
+      "name": "cart: summary shows count + risk + 5 category bars",
+      "ok": true,
+      "detail": "kpi=0 risk=No risk"
+    },
+    {
+      "id": "A2",
+      "name": "checkout: popup status connected",
+      "ok": true,
+      "detail": "Connected · Rules v1"
+    },
+    {
+      "id": "A2.checkout",
+      "name": "checkout: detects Hidden Costs /Service fee/i",
+      "ok": true,
+      "detail": "75% \"Service fee\""
+    },
+    {
+      "id": "A2.checkout",
+      "name": "checkout: detects Hidden Costs /Convenience fee/i",
+      "ok": true,
+      "detail": "85% \"Convenience fee\""
+    },
+    {
+      "id": "A2.checkout",
+      "name": "checkout: detects Hidden Costs /Handling charge/i",
+      "ok": true,
+      "detail": "75% \"Handling charge\""
+    },
+    {
+      "id": "A2.checkout",
+      "name": "checkout: does NOT flag /surcharge/i",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A3",
+      "name": "checkout: on-page highlight boxes rendered (3/3)",
+      "ok": true,
+      "detail": "tags=Hidden Costs 75% | Hidden Costs 85% | Hidden Costs 75%"
+    },
+    {
+      "id": "A4",
+      "name": "checkout: every item shows category, text, confidence %, reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A5",
+      "name": "checkout: summary shows count + risk + 5 category bars",
+      "ok": true,
+      "detail": "kpi=3 risk=High risk"
+    },
+    {
+      "id": "A2",
+      "name": "account-required: popup status connected",
+      "ok": true,
+      "detail": "Connected · Rules v1"
+    },
+    {
+      "id": "A2.account-required",
+      "name": "account-required: detects Forced Action /Create an account to continue checkout/i",
+      "ok": true,
+      "detail": "95% \"Create an account to continue checkout\""
+    },
+    {
+      "id": "A2.account-required",
+      "name": "account-required: detects Forced Action /must sign up to view your order total/i",
+      "ok": true,
+      "detail": "99% \"You must sign up to view your order total.\""
+    },
+    {
+      "id": "A3",
+      "name": "account-required: on-page highlight boxes rendered (2/2)",
+      "ok": true,
+      "detail": "tags=Forced Action 95% | Forced Action 99%"
+    },
+    {
+      "id": "A4",
+      "name": "account-required: every item shows category, text, confidence %, reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A5",
+      "name": "account-required: summary shows count + risk + 5 category bars",
+      "ok": true,
+      "detail": "kpi=2 risk=Medium risk"
+    },
+    {
+      "id": "A2",
+      "name": "clean: popup status connected",
+      "ok": true,
+      "detail": "Connected · Rules v1"
+    },
+    {
+      "id": "A2.clean",
+      "name": "clean: detects Fake Urgency /Order within 2 hours/i",
+      "ok": true,
+      "detail": "55% \"Order within 2 hours for same-day dispatch\""
+    },
+    {
+      "id": "A2.clean",
+      "name": "clean: does NOT flag /Store hours/i",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A2.clean",
+      "name": "clean: does NOT flag /Free returns/i",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A2.clean",
+      "name": "clean: does NOT flag /guest/i",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A2.clean",
+      "name": "clean: does NOT flag /^Not now$/i",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A3",
+      "name": "clean: on-page highlight boxes rendered (1/1)",
+      "ok": true,
+      "detail": "tags=Fake Urgency 55%"
+    },
+    {
+      "id": "A4",
+      "name": "clean: every item shows category, text, confidence %, reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A5",
+      "name": "clean: summary shows count + risk + 5 category bars",
+      "ok": true,
+      "detail": "kpi=1 risk=Low risk"
+    },
+    {
+      "id": "A6",
+      "name": "index revisit: timer-reset structural boost (+0.15) applied",
+      "ok": true,
+      "detail": "99% A countdown timer pressures you to decide before time supposedly runs out. The countdown is actively ticking. The timer restarted when the page was revisited, so the deadline isn't real."
+    },
+    {
+      "id": "A6b",
+      "name": "demo newsletter modal can be dismissed (Esc / backdrop)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A7",
+      "name": "hovering a highlighted element shows tooltip with category, confidence and reason",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"text\":\"Scarcity 88% confidence Claims very low stock to pressure a quick purchase.\"}"
+    },
+    {
+      "id": "A8",
+      "name": "clicking a detection in the popup scrolls the page to the element",
+      "ok": true,
+      "detail": "{\"top\":114.921875,\"h\":860,\"scrollY\":0}"
+    },
+    {
+      "id": "A8b",
+      "name": "focused detection shows its tooltip",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"text\":\"Fake Urgency 99% confidence A countdown timer pressures you to decide before time supposedly runs out. The countdown is actively ticking. The timer restarted when the page was revisited, so the deadline isn't real.\"}"
+    },
+    {
+      "id": "A9",
+      "name": "Correct -> success message in popup",
+      "ok": true,
+      "detail": "Thanks — marked as correct."
+    },
+    {
+      "id": "A10a",
+      "name": "Wrong category without a choice shows inline validation",
+      "ok": true,
+      "detail": "Choose a category first."
+    },
+    {
+      "id": "A10",
+      "name": "Wrong category -> success message",
+      "ok": true,
+      "detail": "Thanks — suggested “Fake Urgency” instead."
+    },
+    {
+      "id": "A11",
+      "name": "feedback rows stored (total +2) with detection metadata",
+      "ok": true,
+      "detail": "{\"before\":10,\"after\":12,\"rowC\":{\"detection_id\":\"b5bdac7a-5ff6-4ed5-9b72-6f0d0b18c5b7\",\"status\":\"pending\",\"validation\":{\"detection_exists\":true,\"text_matches_detection\":true,\"consensus\":5},\"selector\":\"#product-grid > article:nth-of-type(1) > p:nth-of-type(2) > span\"},\"rowW\":{\"cat\":\"scarcity\",\"sug\":\"fake_urgency\"}}"
+    },
+    {
+      "id": "A12",
+      "name": "after feedback, that item's feedback buttons are disabled (Explain stays enabled)",
+      "ok": true,
+      "detail": "[true,true,true,false]"
+    },
+    {
+      "id": "A13",
+      "name": "Explain with AI returns an explanation",
+      "ok": true,
+      "detail": "AI explanationSaying “Only 2 left in stock” creates urgency, making you feel you must buy immediately before it runs out. Before you click, verify the actual in"
+    },
+    {
+      "id": "A14a",
+      "name": "reopening popup keeps 'Only 2 left' feedback marked as sent (buttons disabled)",
+      "ok": false,
+      "detail": "[{\"text\":\"Correct\",\"disabled\":false,\"title\":\"\"},{\"text\":\"Incorrect\",\"disabled\":false,\"title\":\"\"},{\"text\":\"Wrong category\",\"disabled\":false,\"title\":\"\"},{\"text\":\"Explain\",\"disabled\":false,\"title\":\"Explain with AI\"}]"
+    },
+    {
+      "id": "A14b",
+      "name": "backend rejects the same Correct feedback for the same element a second time (409)",
+      "ok": false,
+      "detail": "popup said \"Thanks — marked as correct.\"; rows for this install = 2"
+    },
+    {
+      "id": "A14c",
+      "name": "duplicate feedback -> friendly 409 message",
+      "ok": true,
+      "detail": "You already sent this feedback in the last 24 hours."
+    },
+    {
+      "id": "A15a",
+      "name": "settings panel opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A15b",
+      "name": "theme Light applies immediately",
+      "ok": true,
+      "detail": "light"
+    },
+    {
+      "id": "A15c",
+      "name": "highlights toggle OFF removes on-page boxes",
+      "ok": true,
+      "detail": "boxes=0"
+    },
+    {
+      "id": "A15d",
+      "name": "invalid API URL rejected with message",
+      "ok": true,
+      "detail": "Enter a valid http(s) URL, e.g. http://localhost:8000"
+    },
+    {
+      "id": "A15e",
+      "name": "theme + highlights persist across popup opens (and re-scan honours highlights off)",
+      "ok": true,
+      "detail": "{\"theme\":\"light\",\"s\":{\"apiBaseUrl\":\"http://localhost:8000\",\"highlights\":false,\"theme\":\"light\"}} boxes=0"
+    },
+    {
+      "id": "A15f",
+      "name": "API URL saved (trailing slash normalised) and popup reconnects",
+      "ok": true,
+      "detail": "{\"status\":\"Connected · Rules v1\",\"s\":{\"apiBaseUrl\":\"http://127.0.0.1:8000\",\"highlights\":false,\"theme\":\"light\"}}"
+    },
+    {
+      "id": "A15g",
+      "name": "header theme button toggles effective theme",
+      "ok": true,
+      "detail": "dark -> light"
+    },
+    {
+      "id": "A16",
+      "name": "chrome:// page -> 'Can't scan this page' state",
+      "ok": true,
+      "detail": "Can't scan this page"
+    },
+    {
+      "id": "A21",
+      "name": "external site https://example.com/: scans without crash",
+      "ok": true,
+      "detail": "kpi=0 state=No dark patterns found on this page items= errs="
+    },
+    {
+      "id": "A21b",
+      "name": "example.com -> empty state 'No dark patterns found'",
+      "ok": true,
+      "detail": "No dark patterns found on this page"
+    },
+    {
+      "id": "A21",
+      "name": "external site https://en.wikipedia.org/wiki/Dark_pattern: scans without crash",
+      "ok": true,
+      "detail": "kpi=3 state=null items=Hidden Costs:\"has produced repeated enforcement action against sellers of \" | Hidden Costs:\"In Canada, the held in September 2024 that the cinema chain \" | Hidden Costs:\"is a pattern where a headline price is advertised at the beg\" errs="
+    },
+    {
+      "id": "D1",
+      "name": "v1: gap \"Almost gone\" not detected before feedback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D2",
+      "name": "picker captured \"Almost gone\" into the report form",
+      "ok": true,
+      "detail": "Almost gone — grab yours before it's too late"
+    },
+    {
+      "id": "D2b",
+      "name": "report without category -> inline validation",
+      "ok": true,
+      "detail": "Choose a category for this pattern."
+    },
+    {
+      "id": "D3",
+      "name": "missed report sent for scarcity",
+      "ok": true,
+      "detail": "Thanks — your report was sent for review."
+    },
+    {
+      "id": "D1",
+      "name": "v1: gap \"Nah, I.d rather pay full price\" not detected before feedback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D2",
+      "name": "picker captured \"Nah, I.d rather pay full price\" into the report form",
+      "ok": true,
+      "detail": "Nah, I'd rather pay full price"
+    },
+    {
+      "id": "D2b",
+      "name": "report without category -> inline validation",
+      "ok": true,
+      "detail": "Choose a category for this pattern."
+    },
+    {
+      "id": "D3",
+      "name": "missed report sent for confirmshaming",
+      "ok": true,
+      "detail": "Thanks — your report was sent for review."
+    },
+    {
+      "id": "D1",
+      "name": "v1: gap \"Payment processing surcharge\" not detected before feedback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D2",
+      "name": "picker captured \"Payment processing surcharge\" into the report form",
+      "ok": true,
+      "detail": "Payment processing surcharge"
+    },
+    {
+      "id": "D2b",
+      "name": "report without category -> inline validation",
+      "ok": true,
+      "detail": "Choose a category for this pattern."
+    },
+    {
+      "id": "D3",
+      "name": "missed report sent for hidden_costs",
+      "ok": true,
+      "detail": "Thanks — your report was sent for review."
+    },
+    {
+      "id": "D4",
+      "name": "false positive 'Order within 2 hours' marked Incorrect",
+      "ok": true,
+      "detail": "Thanks — marked as not a dark pattern."
+    },
+    {
+      "id": "D5",
+      "name": "backend stored 3 missed + 1 incorrect as pending",
+      "ok": true,
+      "detail": "incorrect/fake_urgency:\"Order within 2 hours for same-day dispat\" | missed/hidden_costs:\"Payment processing surcharge\" | missed/confirmshaming:\"Nah, I'd rather pay full price\" | missed/scarcity:\"Almost gone — grab yours before it's too\" | incorrect/fake_urgency:\"Order within 2 hours for same-day dispat\""
+    },
+    {
+      "id": "A18a",
+      "name": "API down: status shows Offline + cached ruleset",
+      "ok": true,
+      "detail": "Offline · Rules v1 (cache)"
+    },
+    {
+      "id": "A18b",
+      "name": "API down: detection still works",
+      "ok": true,
+      "detail": "3 items"
+    },
+    {
+      "id": "A18c",
+      "name": "API down: feedback disabled with clear message",
+      "ok": true,
+      "detail": "Backend offline — detection is using the cached rules (v1). Feedback and AI explanations are disabled until http://localhost:8000 is reachable."
+    },
+    {
+      "id": "A19",
+      "name": "no uncaught errors on demo pages",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A20",
+      "name": "no console errors/warnings in popup",
+      "ok": false,
+      "detail": "[error] Failed to load resource: the server responded with a status of 409 (Conflict) | [error] Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    }
+  ],
+  "metrics": {
+    "activeAtStart": 1,
+    "scan_index": [
+      "Confirmshaming 99% \"No thanks, I don't like saving money\"",
+      "Fake Urgency 98% \"Flash sale ends in 09:56\"",
+      "Scarcity 88% \"Only 2 left in stock\"",
+      "Scarcity 75% \"14 people are viewing this right now\""
+    ],
+    "scan_product": [
+      "Fake Urgency 99% \"Hurry! Offer expires in 04:59:11\"",
+      "Scarcity 88% \"Selling fast — only 3 left\"",
+      "Scarcity 70% \"23 people bought this in the last hour\""
+    ],
+    "scan_cart": [],
+    "scan_checkout": [
+      "Hidden Costs 85% \"Convenience fee\"",
+      "Hidden Costs 75% \"Service fee\"",
+      "Hidden Costs 75% \"Handling charge\""
+    ],
+    "scan_account-required": [
+      "Forced Action 99% \"You must sign up to view your order total.\"",
+      "Forced Action 95% \"Create an account to continue checkout\""
+    ],
+    "scan_clean": [
+      "Fake Urgency 55% \"Order within 2 hours for same-day dispatch\""
+    ],
+    "submittedFeedbackIds": [
+      "00db0c79-9246-481d-8907-623d90212220",
+      "00b8dc39-bf01-44ed-8cfa-d9ece0e9699d",
+      "fcb5e4da-3f72-4275-a93f-cb1b33568bd6",
+      "63905a07-e0b8-4f36-8a7b-bed61579c818",
+      "a51cc856-d10f-43e8-b7a6-cf0f42425de3"
+    ]
+  }
+}

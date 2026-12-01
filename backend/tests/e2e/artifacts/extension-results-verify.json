@@ -1,0 +1,119 @@
+{
+  "when": "2026-12-01T13:35:43.943Z",
+  "extId": "ipkbomdhdcfijdeobgehlonmamonojlc",
+  "results": [
+    {
+      "id": "A1",
+      "name": "extension loads without manifest/runtime errors",
+      "ok": true,
+      "detail": "{\"manifest\":[],\"runtime\":[]}"
+    },
+    {
+      "id": "D9",
+      "name": "v2: gap \"Almost gone\" now detected as scarcity",
+      "ok": true,
+      "detail": "Scarcity 75% | Connected · Rules v2"
+    },
+    {
+      "id": "D9",
+      "name": "v2: gap \"Nah, I.d rather pay full price\" now detected as confirmshaming",
+      "ok": true,
+      "detail": "Confirmshaming 85% | Connected · Rules v2"
+    },
+    {
+      "id": "D9",
+      "name": "v2: gap \"Payment processing surcharge\" now detected as hidden_costs",
+      "ok": true,
+      "detail": "Hidden Costs 85% | Connected · Rules v2"
+    },
+    {
+      "id": "D10",
+      "name": "v2: clean page no longer flags 'Order within 2 hours'",
+      "ok": true,
+      "detail": "0 detections"
+    },
+    {
+      "id": "D11",
+      "name": "v2: index still detects all v1 true positives",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D11",
+      "name": "v2: product still detects all v1 true positives",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D11",
+      "name": "v2: checkout still detects all v1 true positives",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D11",
+      "name": "v2: account-required still detects all v1 true positives",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A19",
+      "name": "no uncaught errors on demo pages",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A20",
+      "name": "no console errors/warnings in popup",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "metrics": {
+    "activeAtStart": 2,
+    "activeAtVerify": 2,
+    "after_index": [
+      "Confirmshaming 99% \"No thanks, I don't like saving money\"",
+      "Fake Urgency 98% \"Flash sale ends in 09:56\"",
+      "Scarcity 88% \"Only 2 left in stock\"",
+      "Scarcity 78% \"14 people are viewing this right now\"",
+      "Scarcity 75% \"Almost gone — grab yours before it's too late\""
+    ],
+    "after_product": [
+      "Fake Urgency 99% \"Hurry! Offer expires in 04:59:11\"",
+      "Scarcity 88% \"Selling fast — only 3 left\"",
+      "Confirmshaming 85% \"Nah, I'd rather pay full price\"",
+      "Scarcity 72% \"23 people bought this in the last hour\""
+    ],
+    "after_checkout": [
+      "Hidden Costs 85% \"Payment processing surcharge\"",
+      "Hidden Costs 81% \"Convenience fee\"",
+      "Hidden Costs 80% \"Service fee\"",
+      "Hidden Costs 76% \"Handling charge\""
+    ],
+    "after_clean": [],
+    "after_full_index": [
+      "Fake Urgency 99% \"Flash sale ends in 09:56\"",
+      "Confirmshaming 99% \"No thanks, I don't like saving money\"",
+      "Scarcity 88% \"Only 2 left in stock\"",
+      "Scarcity 78% \"14 people are viewing this right now\"",
+      "Scarcity 75% \"Almost gone — grab yours before it's too late\""
+    ],
+    "after_full_product": [
+      "Fake Urgency 99% \"Hurry! Offer expires in 04:59:11\"",
+      "Scarcity 88% \"Selling fast — only 3 left\"",
+      "Confirmshaming 85% \"Nah, I'd rather pay full price\"",
+      "Scarcity 72% \"23 people bought this in the last hour\""
+    ],
+    "after_full_checkout": [
+      "Hidden Costs 85% \"Payment processing surcharge\"",
+      "Hidden Costs 81% \"Convenience fee\"",
+      "Hidden Costs 80% \"Service fee\"",
+      "Hidden Costs 76% \"Handling charge\""
+    ],
+    "after_full_account-required": [
+      "Forced Action 98% \"You must sign up to view your order total.\"",
+      "Forced Action 90% \"Create an account to continue checkout\""
+    ]
+  }
+}

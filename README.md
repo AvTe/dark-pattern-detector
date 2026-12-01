@@ -1,104 +1,156 @@
-# Dark Pattern Detector — Chrome Extension with Feedback Loop
+# Dark Pattern Detector
 
-A Manifest V3 Chrome extension that detects deceptive UI/UX practices (dark patterns) on web pages, highlights them, explains why they were flagged, and collects user feedback. A FastAPI + PostgreSQL backend stores detections and feedback, lets an administrator validate feedback, turns validated feedback into a labeled dataset, and builds new versioned rulesets whose accuracy is tracked across versions.
+A Manifest V3 Chrome extension that detects deceptive UI/UX practices (dark patterns) on web pages. It highlights each suspicious element, explains why it was flagged and collects user feedback.
 
-> Status: **work in progress** — project scaffold. Sections marked _TBD_ are filled in as features land.
+A FastAPI + PostgreSQL backend stores detections and feedback. An administrator validates the feedback, validated feedback becomes a labeled dataset, and that dataset is used to build improved, versioned rulesets whose accuracy is tracked across versions.
 
-## Detected categories
+![Highlights on a product page](docs/screenshots/page-highlights-product.png)
 
-| Category | What it looks for |
+## Features
+
+| | |
 |---|---|
-| Fake Urgency | Countdown timers, "offer ends in", timers that reset on reload |
-| Scarcity | "Only 3 left", "12 people are viewing this", "selling fast" |
-| Confirmshaming | Guilt-tripping opt-out text ("No thanks, I don't like saving money") |
-| Hidden Costs | Service / convenience / handling fees revealed at checkout |
-| Forced Action | "Sign up to continue", account required with no guest checkout |
+| **5 categories** | Fake Urgency, Scarcity, Confirmshaming, Hidden Costs, Forced Action |
+| **Per detection** | Category, suspicious text/element, confidence score, reason |
+| **On the page** | Highlights with category labels; hover tooltip with reason and confidence |
+| **Website summary** | Counts per category and an overall risk level in the popup |
+| **Feedback** | Correct · Incorrect · Wrong category · Report missed pattern (click an element on the page) |
+| **Validation** | Automatic checks (invalid / duplicate / rate limit), then admin approval. Feedback is never trusted automatically. |
+| **Improvement loop** | Approved feedback → labeled dataset → new ruleset version (re-weighted, noisy rules disabled, missed phrases learned) → evaluation → activation. The extension picks up the new version automatically. |
+| **Performance tracking** | Precision / recall / F1 per category for every ruleset version |
+| **Admin dashboard** | Overview, Feedback review, Dataset, Rulesets & performance, Detection history; dark and light themes; responsive |
+| **AI explanations (optional)** | "Explain" button powered by Groq |
 
-Each detection shows: **category**, **suspicious text/element**, **confidence score**, and **reason**.
+The full mapping of PDF requirements to implementation is in **[docs/FEATURES.md](docs/FEATURES.md)**.
+
+## Quick start
+
+**Prerequisites:** Docker Desktop, Google Chrome.
+
+```bash
+git clone https://github.com/AvTe/dark-pattern-detector.git
+cd dark-pattern-detector
+cp backend/.env.example backend/.env     # set ADMIN_API_KEY; GROQ_API_KEY is optional
+docker compose up --build                # PostgreSQL + API on http://localhost:8000
+```
+
+On first start the database is seeded with ruleset **v1** and a labeled seed dataset.
+
+**Load the extension**
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and select the `extension/` folder.
+3. Pin "Dark Pattern Detector" to the toolbar.
+
+**Open**
+| URL | What |
+|---|---|
+| http://localhost:8000/demo/ | Demo store "Larkspur Supply" with each dark pattern |
+| http://localhost:8000/admin/ | Admin dashboard (log in with `ADMIN_API_KEY`) |
+| http://localhost:8000/docs | Interactive API documentation (Swagger) |
+
+The extension works without the backend for detection only: it falls back to its bundled rules. Feedback needs the backend.
+
+## Demo walkthrough (acceptance criteria 1–8)
+
+1. Open `http://localhost:8000/demo/` and click the extension icon. The popup scans the page and the elements are highlighted.
+2. Hover a highlight, or read the popup card, to see the category, confidence and reason. Click **Explain** for an AI explanation.
+3. Send feedback:
+   - On `clean.html`, mark **"Order within 2 hours for same-day dispatch"** as **Incorrect**. This is a v1 false positive.
+   - Use **Report missed pattern** on three phrases v1 doesn't catch, and pick the category shown:
+     - "Almost gone — grab yours before it's too late" (home) → Scarcity
+     - "Nah, I'd rather pay full price" (product) → Confirmshaming
+     - "Payment processing surcharge" (checkout final step) → Hidden Costs
+4. In the admin dashboard, go to **Feedback review** and approve the four reports. They appear in **Dataset**.
+5. Go to **Rulesets & performance**, click **Build new version**, and compare the v2 and v1 metrics. Then **Activate** v2.
+6. Reopen the popup on the demo pages. v2 now detects the three phrases and no longer flags the false positive.
 
 ## Architecture
 
 ```
-┌──────────── Chrome Extension (MV3, vanilla JS) ─────────────┐
-│ content.js     extract DOM text → apply ruleset → highlight  │
-│ popup/         site summary, detections, feedback buttons    │
-│ background.js  API calls, active ruleset cache, install id   │
-└───────────────┬──────────────────────────────────────────────┘
-                │ REST / JSON
-┌───────────────▼──────── FastAPI backend ─────────────────────┐
-│ scans · feedback · admin review · rulesets · evaluation      │
-│ Admin UI (static HTML served by FastAPI)                     │
-│ Groq LLM (optional) — natural-language explanations          │
-└───────────────┬──────────────────────────────────────────────┘
-                │ SQLAlchemy
-┌───────────────▼──────── PostgreSQL ──────────────────────────┐
-│ scans · detections · feedback · dataset_entries ·            │
-│ rulesets · evaluations                                       │
-└──────────────────────────────────────────────────────────────┘
+Chrome extension (MV3) ──REST──► FastAPI ──SQLAlchemy──► PostgreSQL
+ content script: extract → score → highlight      scans · feedback · dataset · rulesets · evaluations
+ popup: summary, feedback, settings               admin dashboard, demo store, Swagger
 ```
 
-Detection rules are **data, not code**: each ruleset is a versioned JSON document stored in the database. The extension fetches the active ruleset, so improving detection means publishing a new ruleset version — no extension update needed.
+Rules are **data**: each ruleset is a versioned JSON document in the database. The extension and the backend share one scoring algorithm, and a test checks that both produce identical output.
 
-### Feedback loop
-
-1. **Collect** — per detection: Correct / Incorrect / Wrong category; plus "Report missed pattern".
-2. **Store** — feedback saved with detection metadata (URL, text, selector, ruleset version, confidence).
-3. **Validate** — automatic checks (required fields, dedupe, rate limit), then admin approves or rejects. Feedback is never used as training data until approved.
-4. **Dataset** — approved feedback becomes a labeled `dataset_entries` row.
-5. **Rebuild** — new ruleset version: rule weights re-tuned by measured precision, noisy rules disabled, new phrases added from validated missed-pattern reports.
-6. **Evaluate** — every version scored (precision / recall / F1 per category) on the same dataset; results tracked across versions.
+Details: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** · API: **[docs/API.md](docs/API.md)** · QA: **[docs/QA_REPORT.md](docs/QA_REPORT.md)**
 
 ## Project structure
 
 ```
-extension/          Chrome extension (Manifest V3)
-  manifest.json
-  background.js     service worker: API calls, ruleset cache
-  content.js        DOM extraction, detection, highlighting
-  content.css       highlight + tooltip styles
-  popup/            popup UI (summary, detections, feedback)
-  rules/            bundled default ruleset (offline fallback)
-backend/            FastAPI service
-  app/              application code (models, schemas, routers)
-  admin/            admin review interface
-  tests/
+extension/       Chrome extension (Manifest V3, vanilla JS, no build step)
+  content/       DOM extraction, detection, highlights, element picker
+  popup/         popup UI
+  lib/           scoring (shared algorithm), API client, settings
+  rules/         ruleset v1 (offline fallback + database seed) and rule checks
+backend/
+  app/           FastAPI app: routers, models, scoring, pipeline (build/evaluate), Groq client
+  admin/         admin dashboard (served at /admin)
+  tests/         pytest suite; e2e/ Playwright tests with the real extension
   Dockerfile
-docker-compose.yml  Postgres + API
-demo-site/          local test pages containing each dark pattern
-docs/               architecture, API docs, screenshots
+demo-site/       test store with each dark pattern + a clean control page
+design-system/   tokens, components, icons, Manrope font (shared by extension, admin, demo)
+docs/            architecture, API, features, QA report, screenshots
+docker-compose.yml
 ```
 
-## Tech stack
-
-- **Extension:** HTML, CSS, JavaScript, Chrome Manifest V3
-- **Backend:** Python, FastAPI, SQLAlchemy
-- **Database:** PostgreSQL 16 (Docker container via `docker-compose`)
-- **Detection:** rule-based engine with data-driven weights
-- **LLM (optional):** Groq API for human-readable explanations
-
-## Setup
-
-Prerequisites: Docker Desktop, Google Chrome.
+## Tests
 
 ```bash
-cp backend/.env.example backend/.env   # set ADMIN_API_KEY, optional GROQ_API_KEY
-docker compose up --build              # Postgres on :5432, API on :8000
+# Backend (needs the compose Postgres running)
+cd backend && python -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt
+.venv/Scripts/python -m pytest -q          # 53 tests
+
+# Ruleset expectations
+node extension/rules/check-rules.mjs
+
+# End-to-end with the real extension (Playwright)
+cd backend/tests/e2e && npm install && npx playwright install chromium && npm test
 ```
 
-_TBD — loading the unpacked extension, running the demo site._
+## Screenshots
 
-Environment variables (see `backend/.env.example`):
-
-| Variable | Purpose |
+| | |
 |---|---|
-| `DATABASE_URL` | PostgreSQL connection string (set automatically inside docker-compose) |
-| `ADMIN_API_KEY` | Protects admin endpoints |
-| `GROQ_API_KEY` | Optional — enables LLM explanations |
+| ![Popup dark](docs/screenshots/extension-popup-detections-dark.png) | ![Popup light](docs/screenshots/extension-popup-detections-light.png) |
+| Popup: website summary and detections | Light theme |
+| ![Tooltip](docs/screenshots/tooltip.png) | ![Report missed](docs/screenshots/extension-report-missed.png) |
+| Highlight tooltip with reason | Report a missed pattern |
+| ![Admin overview](docs/screenshots/admin-overview-dark.png) | ![Feedback review](docs/screenshots/admin-feedback-review.png) |
+| Admin overview | Feedback review and validation |
+| ![Rulesets](docs/screenshots/admin-rulesets-performance.png) | ![Checkout v2](docs/screenshots/page-highlights-v2-checkout.png) |
+| Ruleset versions and performance | v2 detecting a previously missed hidden cost |
 
-## API documentation
+More screenshots are in [docs/screenshots/](docs/screenshots/).
 
-_TBD — interactive docs available at `http://localhost:8000/docs` once the backend runs._
+## Configuration
 
-## Implemented features / Limitations / Future improvements
+| Variable (`backend/.env`) | Purpose |
+|---|---|
+| `ADMIN_API_KEY` | Protects admin endpoints and the dashboard |
+| `GROQ_API_KEY` | Optional: enables AI explanations |
+| `GROQ_MODEL` | Optional: Groq model (default `openai/gpt-oss-120b`) |
+| `DATABASE_URL` | Set automatically by docker-compose; needed only when running the API outside Docker |
 
-_TBD._
+## Limitations
+
+- **Rule-based detection.** It relies on English phrasing. Reworded patterns, or text inside images, can be missed.
+- **Narrow learned rules.** Rules learned from missed-pattern reports match the same wording (numbers generalized), not paraphrases.
+- **Top-level page only.** Content inside iframes and closed shadow roots is not scanned.
+- **Hidden costs** are detected from fee wording on the page. Prices are not compared across checkout steps.
+- **Feedback needs the backend.** It is not queued while offline.
+- **Admin auth** is a single shared API key.
+- **Minor QA issues** are listed in [docs/QA_REPORT.md](docs/QA_REPORT.md), e.g. the same feedback can be resent after reopening the popup.
+
+## Future improvements
+
+- A lightweight text classifier (TF-IDF + logistic regression) trained on the validated dataset, compared with the rules in the existing evaluation table.
+- Comparing prices across checkout steps to catch late-added costs.
+- AI-suggested generalized patterns for missed reports, still approved by the admin.
+- An offline feedback queue, iframe scanning, more languages.
+- Admin accounts with roles and an audit log; a hosted backend so reviewers don't need Docker.
+
+## Demo video
+
+_Link to be added._

@@ -4,7 +4,7 @@ Status as of 2026-12-01, mapped one-to-one to the assignment PDF.
 
 **Status meanings**
 - ✅ **Done:** implemented and verified (automated tests, API calls or browser checks).
-- 🟡 **Done, QA pending:** implemented and checked by the developer; independent QA in a real Chrome extension session is in progress.
+- 🟡 **Partial:** done, with a follow-up action needed.
 - ❌ **Not done:** still to do.
 
 ---
@@ -14,9 +14,9 @@ Status as of 2026-12-01, mapped one-to-one to the assignment PDF.
 | Requirement | Status | Implementation |
 |---|---|---|
 | Develop a Chrome extension using Manifest V3 | ✅ | `extension/manifest.json`. MV3, permissions `activeTab`, `scripting`, `storage`, no remote code. |
-| Scan the currently active webpage | 🟡 | Opening the popup injects the content script into the active tab and scans it. |
+| Scan the currently active webpage | ✅ | Opening the popup injects the content script into the active tab and scans it. |
 | Extract relevant text and UI elements from the DOM | ✅ | `extension/content/content.js`. Collects visible buttons, links, labels, text blocks and list items; skips hidden and `aria-hidden` content. |
-| Display detected dark patterns in the extension popup | 🟡 | `extension/popup/`. Detection list with summary, plus loading, empty, offline and restricted-page states. |
+| Display detected dark patterns in the extension popup | ✅ | `extension/popup/`. Detection list with summary, plus loading, empty, offline and restricted-page states. |
 
 ## Task 2: Dark Pattern Detection
 
@@ -27,27 +27,27 @@ Status as of 2026-12-01, mapped one-to-one to the assignment PDF.
 | **Confirmshaming** (manipulative opt-out text) | ✅ | 6 rules, plus a boost when the text sits on a decline button or link. |
 | **Hidden Costs** (charges revealed at checkout) | ✅ | 6 rules, plus a boost on cart and checkout pages. |
 | **Forced Action** (unnecessary registration) | ✅ | 7 rules, plus a boost when sign-up is required and there is no guest option. |
-| Display the **category** | 🟡 | Popup detection card and the on-page label. |
-| Display the **suspicious text / element** | 🟡 | Text shown in the popup; clicking it scrolls to the element on the page and pulses it. |
-| Display the **confidence score** | 🟡 | Percentage plus a bar in the popup, and in the tooltip. |
-| Display the **reason for detection** | 🟡 | The rule's reason, plus a note on any structural check. |
+| Display the **category** | ✅ | Popup detection card and the on-page label. |
+| Display the **suspicious text / element** | ✅ | Text shown in the popup; clicking it scrolls to the element on the page and pulses it. |
+| Display the **confidence score** | ✅ | Percentage plus a bar in the popup, and in the tooltip. |
+| Display the **reason for detection** | ✅ | The rule's reason, plus a note on any structural check. |
 
 ## Task 3: Visual Identification
 
 | Requirement | Status | Implementation |
 |---|---|---|
-| Highlight suspicious elements on the webpage | 🟡 | Outline plus category label in category colors, inside a Shadow DOM overlay so page CSS can't break it. Can be switched off in settings. |
-| Allow users to view the reason behind each detection | 🟡 | Hover or focus tooltip on the page (category, confidence, reason). Reason in the popup. Optional **"Explain with AI"** (Groq). |
-| Website-level summary of detected patterns | 🟡 | Popup summary: domain, total, counts per category, overall risk level (None, Low, Medium, High). |
+| Highlight suspicious elements on the webpage | ✅ | Outline plus category label in category colors, inside a Shadow DOM overlay so page CSS can't break it. Can be switched off in settings. |
+| Allow users to view the reason behind each detection | ✅ | Hover or focus tooltip on the page (category, confidence, reason). Reason in the popup. Optional **"Explain with AI"** (Groq). |
+| Website-level summary of detected patterns | ✅ | Popup summary: domain, total, counts per category, overall risk level (None, Low, Medium, High). |
 
 ## Task 4: User Feedback Mechanism
 
 | Requirement | Status | Implementation |
 |---|---|---|
-| Correct detection | 🟡 | "Correct" button on each detection. |
-| Incorrect detection | 🟡 | "Incorrect" button on each detection. |
-| Wrong category | 🟡 | "Wrong category" button with a category picker. |
-| Report a missed dark pattern | 🟡 | "Report missed pattern": click any element on the page, pick a category, add an optional comment. |
+| Correct detection | ✅ | "Correct" button on each detection. |
+| Incorrect detection | ✅ | "Incorrect" button on each detection. |
+| Wrong category | ✅ | "Wrong category" button with a category picker. |
+| Report a missed dark pattern | ✅ | "Report missed pattern": click any element on the page, pick a category, add an optional comment. |
 | Store feedback with relevant detection metadata | ✅ | Stored fields: detection id, URL, domain, text, CSS selector, detected and suggested category, ruleset version, install id, timestamp, validation flags. |
 
 ## Task 5: Backend Integration
@@ -90,48 +90,45 @@ Status as of 2026-12-01, mapped one-to-one to the assignment PDF.
 | # | Step | Status |
 |---|---|---|
 | 1 | Open a website containing a potential dark pattern | ✅ Demo store "Larkspur Supply" at `/demo/` (6 pages covering all 5 categories plus a clean control page) |
-| 2 | Extension identifies and highlights the suspicious element | 🟡 Detection is verified on all demo pages; highlighting in real Chrome is in QA |
-| 3 | User views the detection explanation | 🟡 Tooltip, popup reason, "Explain with AI" |
-| 4 | User submits feedback | 🟡 API verified; QA is testing the popup flow |
+| 2 | Extension identifies and highlights the suspicious element | ✅ Verified with the real extension (QA) |
+| 3 | User views the detection explanation | ✅ Tooltip, popup reason, "Explain with AI" |
+| 4 | User submits feedback | ✅ Verified via the popup (QA) |
 | 5 | Backend stores the feedback | ✅ |
 | 6 | Admin reviews and validates the feedback | ✅ |
 | 7 | Validated feedback is incorporated into an updated dataset | ✅ |
-| 8 | Demonstrate how detection improves | ✅ v1 misses three planted patterns and flags one false positive. After feedback, approval and a build, v2 detects them and drops the false positive. Developer test: **macro F1 0.94 → 0.99**. |
+| 8 | Demonstrate how detection improves | ✅ v1 misses three planted patterns and flags one false positive. After feedback, approval and a build, v2 detects them and drops the false positive. Developer test: **macro F1 0.94 → 0.99**; QA confirmed v2 in the real extension (11/11 checks). |
 
 ## Expected deliverables
 
 | Deliverable | Status | Where |
 |---|---|---|
-| Working Chrome extension | 🟡 | `extension/` (QA in progress) |
+| Working Chrome extension | ✅ | `extension/` (QA: 87/90 + 11/11 checks pass) |
 | Complete source code, clear folder structure | ✅ | GitHub repo |
 | Backend APIs and database integration | ✅ | `backend/`, `docker-compose.yml` |
 | Dark pattern detection implementation | ✅ | `extension/content/`, `extension/lib/scoring.js`, `backend/app/scoring.py` |
-| User feedback functionality | 🟡 | Popup and API (QA in progress) |
+| User feedback functionality | ✅ | Popup and API |
 | Basic feedback review / admin interface | ✅ | `http://localhost:8000/admin/` |
 | Documentation explaining the system architecture | ✅ | `docs/ARCHITECTURE.md` |
-| Demonstration video | ❌ | **To record** after QA fixes |
+| Demonstration video | ❌ | **To record** (README → Demo walkthrough) |
 
 ## Submission guidelines
 
 | Guideline | Status | Notes |
 |---|---|---|
 | Source code in a GitHub repository | 🟡 | Pushed to `AvTe/dark-pattern-detector`. Still **private**; must be made public or shared with reviewers. |
-| Setup and execution instructions | 🟡 | README Setup section to be finalised after QA |
-| Screenshots of the extension | 🟡 | Being captured by QA into `docs/screenshots/` |
+| Setup and execution instructions | ✅ | README Quick start |
+| Screenshots of the extension | ✅ | `docs/screenshots/` and the README |
 | API documentation | ✅ | `docs/API.md` and Swagger at `/docs` |
 | Short demonstration video | ❌ | To record |
-| Implemented features, limitations, future improvements | 🟡 | This file. The README summary is added after QA. |
+| Implemented features, limitations, future improvements | ✅ | This file and the README |
 
 ---
 
 ## Remaining work
 
-1. **QA results and fixes.** Finish independent testing of the real extension in Chrome (popup, highlights, feedback, picker, offline mode), then fix the reported issues and retest.
-2. **Screenshots** of the extension popup, highlights, tooltip and admin pages in `docs/screenshots/`.
-3. **README finalisation:** setup steps, feature summary, screenshots, limitations, link to the video.
-4. **Reset the database** to a clean state (rules v1 plus the seed dataset) before recording.
-5. **Record the demonstration video** of acceptance steps 1–8.
-6. **Make the GitHub repository public**, or share it with reviewers.
+1. **Record the demonstration video** of acceptance steps 1–8 (README → Demo walkthrough) and add the link to the README.
+2. **Make the GitHub repository public**, or share it with reviewers.
+3. Optional: fix the minor QA issues listed in `docs/QA_REPORT.md` (QA-1 to QA-7).
 
 ## Known limitations
 
