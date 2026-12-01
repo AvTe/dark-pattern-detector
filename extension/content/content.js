@@ -93,6 +93,17 @@
     return norm(s);
   }
 
+  // Text of a subtree with a space between text nodes. textContent glues adjacent elements together
+  // ("Platform Fee<span>Know More</span>" → "Platform FeeKnow More"), which breaks word boundaries.
+  function spacedText(el) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement && SKIP.has(n.parentElement.localName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    const parts = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) parts.push(n.nodeValue);
+    return norm(parts.join(" "));
+  }
+
   function candidateText(el) {
     const tag = el.localName;
     if (tag === "input") {
@@ -106,7 +117,7 @@
     const raw = el.textContent;
     if (!raw) return null;
     if (LEAFISH.has(tag) && raw.length <= MAX_BLOCK_TEXT * 5) {
-      const t = norm(raw);
+      const t = spacedText(el);
       if (t.length <= MAX_BLOCK_TEXT && !hasBlockChild(el)) return meaningful(t) ? t : null;
     }
     const own = ownText(el);

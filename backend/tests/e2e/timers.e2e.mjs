@@ -16,6 +16,7 @@ const html = `<!doctype html><meta charset="utf-8"><body>
   <p id="hours">Store hours: 9:00 – 17:00</p>
   <div class="player"><span id="video">0:45</span></div>
   <div class="badge"><span id="frozen">00h : 05m : 00s</span></div>
+  <div class="priceDetail-base-row"><span>Platform Fee<span class="knowMore">Know More</span></span><span>₹23</span></div>
   <script>
     const down = (id, s, fmt) => setInterval(() => { s--; document.getElementById(id).textContent = fmt(s); }, 300);
     const p2 = (n) => String(n).padStart(2, "0");
@@ -56,6 +57,8 @@ const checks = [
   ["store hours NOT flagged", !result.detections.some((d) => d.text.includes("Store hours"))],
   ["count-up video time NOT flagged", !result.detections.some((d) => /^\d:\d\d$/.test(d.text))],
   ["frozen timer NOT flagged", !has("05m")],
+  ["Myntra-style 'Platform Fee<span>Know More</span>' flagged as hidden cost",
+    result.detections.some((d) => d.category === "hidden_costs" && d.text.includes("Platform Fee"))],
 ];
 let fail = 0;
 for (const [name, ok] of checks) {
