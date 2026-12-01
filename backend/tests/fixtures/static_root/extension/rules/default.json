@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "threshold": 0.5,
+  "rules": [
+    {
+      "id": "fake_urgency.ends_in_timer",
+      "category": "fake_urgency",
+      "pattern": "\\b(ends?|expires?)\\s+in\\s+\\d{1,2}\\s*:\\s*\\d{2}",
+      "weight": 0.8,
+      "reason": "Countdown pressure.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.hurry",
+      "category": "fake_urgency",
+      "pattern": "\\bhurry\\b",
+      "weight": 0.6,
+      "reason": "Pressure wording.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "fake_urgency.order_within",
+      "category": "fake_urgency",
+      "pattern": "\\b(order|buy)\\s+within\\s+\\d+\\s*(hours?|hrs?|minutes?)\\b",
+      "weight": 0.55,
+      "reason": "Delivery cutoff pressure.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.only_n_left",
+      "category": "scarcity",
+      "pattern": "\\bonly\\s+\\d+\\s+(left|remaining)\\b",
+      "weight": 0.8,
+      "reason": "Low stock claim.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.selling_fast",
+      "category": "scarcity",
+      "pattern": "\\bselling\\s+(fast|quickly)\\b",
+      "weight": 0.7,
+      "reason": "Popularity pressure.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "confirmshaming.no_thanks_i_dont",
+      "category": "confirmshaming",
+      "pattern": "\\bno,?\\s+thanks?\\b.{0,30}\\bI\\s+(don['’]?t|do\\s+not)\\s+(like|want)\\b",
+      "weight": 0.85,
+      "reason": "Guilt-tripping decline.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "hidden_costs.service_fee",
+      "category": "hidden_costs",
+      "pattern": "\\bservice\\s+(fee|charge)s?\\b",
+      "weight": 0.65,
+      "reason": "Extra fee.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "forced_action.create_account",
+      "category": "forced_action",
+      "pattern": "\\bcreate\\s+an?\\s+account\\s+to\\s+(continue|checkout)\\b",
+      "weight": 0.85,
+      "reason": "Account wall.",
+      "enabled": true,
+      "source": "seed"
+    }
+  ]
+}

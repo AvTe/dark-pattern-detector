@@ -1,9 +1,23 @@
+# Build context: repository root (see docker-compose.yml).
 FROM python:3.12-slim
 
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    STATIC_ROOT=/srv
+
+WORKDIR /srv/backend
+
+COPY backend/requirements.txt /srv/backend/requirements.txt
+RUN pip install -r requirements.txt
+
+COPY backend/ /srv/backend/
+COPY demo-site/ /srv/demo-site/
+COPY design-system/ /srv/design-system/
+COPY extension/rules/ /srv/extension/rules/
+
+RUN useradd --system --no-create-home app && chown -R app /srv
+USER app
 
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
