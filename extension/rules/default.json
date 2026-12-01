@@ -379,6 +379,69 @@
       "reason": "Popularity counter used to create pressure that the item will sell out.",
       "enabled": true,
       "source": "seed"
+    },
+    {
+      "id": "forced_action.auth_wall",
+      "category": "forced_action",
+      "pattern": "\\b(sign\\s*up|sign\\s*in|log\\s*in|join(\\s+now)?|register|create\\s+(an?\\s+)?(free\\s+)?account)\\s+to\\s+(continue(?!\\s+to\\b)|keep|read|see|view|discover|unlock|access|get)\\b",
+      "weight": 0.6,
+      "reason": "Content or features are locked behind creating an account or logging in.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "confirmshaming.hate_saving",
+      "category": "confirmshaming",
+      "pattern": "\\bI\\s+(hate|dislike)\\s+(saving|savings|money|discounts?|deals?|free\\s+\\w+|rewards)\\b",
+      "weight": 0.8,
+      "reason": "Opt-out wording that shames the user for declining an offer.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "confirmshaming.pass_on_savings",
+      "category": "confirmshaming",
+      "pattern": "\\bI['’]?ll\\s+pass\\s+on\\s+(the\\s+)?(savings?|discounts?|deals?|free\\s+\\w+|rewards|offer)\\b",
+      "weight": 0.75,
+      "reason": "Opt-out wording that frames declining as giving up savings.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.booked_times",
+      "category": "scarcity",
+      "pattern": "\\bbooked\\s+\\d[\\d,]*\\s+times\\s+(today|recently|in\\s+the\\s+(last|past)|this\\s+(week|month))\\b",
+      "weight": 0.65,
+      "reason": "Booking counter used to suggest the offer will soon be gone.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.likely_sell_out",
+      "category": "scarcity",
+      "pattern": "\\b(likely|about|going|expected)\\s+to\\s+sell\\s+out\\b",
+      "weight": 0.7,
+      "reason": "Predicts a sell-out to pressure a quick decision.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "scarcity.last_n_units",
+      "category": "scarcity",
+      "pattern": "\\b(only|our|just)\\s+(the\\s+)?last\\s+\\d+\\s+(rooms?|seats?|tickets?|spots?|units?|items?|pieces?)\\b|\\blast\\s+\\d+\\s+(rooms?|seats?|tickets?|spots?|units?|items?|pieces?)\\s+(left|remaining|available)\\b",
+      "weight": 0.75,
+      "reason": "Claims only the last few units remain.",
+      "enabled": true,
+      "source": "seed"
+    },
+    {
+      "id": "hidden_costs.surcharge_fees",
+      "category": "hidden_costs",
+      "pattern": "\\b(surge|small\\s+cart|small\\s+order|delivery\\s+partner|late\\s+night|rain|peak\\s+hours?)\\s+(fee|charge)s?\\b",
+      "weight": 0.65,
+      "reason": "A situational fee added on top of the item price.",
+      "enabled": true,
+      "source": "seed"
     }
   ]
 }
