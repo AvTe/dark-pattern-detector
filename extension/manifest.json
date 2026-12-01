@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Dark Pattern Detector",
+  "version": "0.1.0",
+  "description": "Detects deceptive UI patterns on web pages and collects feedback to improve detection.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://localhost:8000/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Dark Pattern Detector"
+  }
+}
