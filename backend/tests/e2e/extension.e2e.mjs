@@ -456,7 +456,8 @@ try {
   // Chrome logs every non-2xx fetch as a console error. The 409 (duplicate-feedback test) and
   // ERR_CONNECTION_REFUSED (offline test, API stopped on purpose) are triggered deliberately above and
   // handled in the UI; anything else is a real error.
-  const EXPECTED_NETWORK = /Failed to load resource: (the server responded with a status of 409|net::ERR_CONNECTION_REFUSED)/;
+  // While the API container stops, Docker's port proxy may refuse, reset or return an empty response.
+  const EXPECTED_NETWORK = /Failed to load resource: (the server responded with a status of 409|net::ERR_(CONNECTION_REFUSED|CONNECTION_RESET|EMPTY_RESPONSE))/;
   const unexpectedConsole = allPopupConsole.filter((m) => !EXPECTED_NETWORK.test(m));
   check("A20", "no unexpected console errors/warnings in popup", !unexpectedConsole.length, unexpectedConsole.join(" | ").slice(0, 600));
 } catch (e) {
