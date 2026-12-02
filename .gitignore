@@ -20,3 +20,6 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# PDF documentation build intermediates (docs/pdf/build.py)
+docs/pdf/build/

@@ -1,0 +1,959 @@
+<!-- Body of the technical documentation. Assembled by build.py:
+     {{fig:NAME}} -> SVG from diagrams.py, {{toc}} -> table of contents, {{rules_table}} -> v1 rules. -->
+
+<section class="toc-page">
+  <p class="eyebrow">Contents</p>
+  <h1 class="toc-title">Table of contents</h1>
+  {{toc}}
+</section>
+
+<section class="docinfo">
+  <p class="eyebrow">About this document</p>
+  <h2 class="plain">Document information</h2>
+  <table class="kv">
+    <tr><th>Document</th><td>Dark Pattern Detector: Technical Documentation</td></tr>
+    <tr><th>Assessment</th><td>Chrome Extension Developer Assessment: Dark Pattern Detection with Feedback Loop</td></tr>
+    <tr><th>Prepared for</th><td>emagine: Technical Lead and engineering team</td></tr>
+    <tr><th>Author</th><td>Amit Vishwakarma</td></tr>
+    <tr><th>Version / date</th><td>1.0, {{date}}</td></tr>
+    <tr><th>Source code</th><td><span class="mono">https://github.com/AvTe/dark-pattern-detector</span><br><span class="muted">Public repository. No access request is needed to clone it.</span></td></tr>
+    <tr><th>Code baseline</th><td>Branch <span class="mono">main</span>. Extension manifest version 0.1.0, API version 1.0.0.</td></tr>
+  </table>
+
+  <h3>How to read it</h3>
+  <table class="grid">
+    <thead><tr><th style="width:34%">If you want to…</th><th>Read</th></tr></thead>
+    <tbody>
+      <tr><td>Understand the product in five minutes</td><td>Section 1 (Overview) and Figure 1.1</td></tr>
+      <tr><td>Run it on your machine</td><td>Section 7 (Installation and setup)</td></tr>
+      <tr><td>Test and evaluate every feature</td><td>Section 8 (Testing guide). Each test case has a URL, steps, expected result and pass criteria.</td></tr>
+      <tr><td>Review the design and code</td><td>Sections 2–6, then Appendix B (all 49 v1 rules)</td></tr>
+      <tr><td>Check requirement coverage</td><td>Section 1.5 and Appendix A (traceability matrix)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Accuracy statement</h3>
+  <p>Every behaviour described here was checked against the source code on the <span class="mono">main</span> branch. All numbers (rule counts, confidence values, precision, recall and F1) come from the code or from the QA run recorded on {{date}} against a freshly reset database. Screenshots are taken from that run by the automated Playwright suite with the real unpacked extension. Nothing is mocked or illustrative unless it is labelled as an example.</p>
+
+  <h3>Conventions</h3>
+  <ul>
+    <li><span class="mono">monospace</span> marks code, file paths, commands, API paths and rule ids.</li>
+    <li>File references are relative to the repository root, for example <span class="mono">extension/content/content.js</span>.</li>
+    <li>Confidence is shown as a decimal (0.88) in technical sections and as a percentage (88%) where the UI shows it that way.</li>
+    <li>“v1” and “v2” refer to ruleset versions, not to application releases.</li>
+  </ul>
+</section>
+
+<!-- ===================================================================== 1 -->
+<section class="chapter" id="s1">
+  <p class="eyebrow">Section 01</p>
+  <h1 id="overview">Project overview</h1>
+  <p class="lead">Dark Pattern Detector is a Manifest V3 Chrome extension that finds deceptive interface techniques on the page you are looking at, explains each finding, and learns from user feedback. Learning goes through a validation step run by an administrator.</p>
+
+  <h2 id="purpose">1.1 Purpose</h2>
+  <p>Shoppers rarely notice when a page is engineered to rush, guilt or mislead them. The extension makes these techniques visible at the moment they matter. It outlines the suspicious element, names the technique and says why it was flagged. It also gives the user a one-click way to agree, disagree or report something it missed.</p>
+  <p>Behind the extension, a FastAPI service and a PostgreSQL database store every detection and every piece of feedback. An administrator reviews the feedback. Only approved feedback becomes training data, and that data is used to produce improved, versioned rule sets. The accuracy of each version is measured and compared.</p>
+
+  <h2 id="problem">1.2 The problem: dark patterns</h2>
+  <p><strong>Dark patterns</strong> are user-interface designs that steer people into decisions they would not otherwise make: buying sooner, paying more, sharing more data or creating an account they don't need. They work by exploiting predictable shortcuts in how people decide, such as fear of missing out, social proof, guilt and the effort of going back.</p>
+  <p>They affect consumers in four ways:</p>
+  <ul>
+    <li><strong>Money.</strong> Fees revealed at the last step and pressure to buy now lead to higher spending than the shopper planned.</li>
+    <li><strong>Autonomy.</strong> Fake deadlines and fake scarcity cut deliberation short, so comparison shopping never happens.</li>
+    <li><strong>Privacy.</strong> Forced registration collects personal data that the transaction does not need.</li>
+    <li><strong>Trust.</strong> Guilt-tripping opt-out wording (“No thanks, I don't like saving money”) makes declining feel like a personal failing.</li>
+  </ul>
+  <p>The assignment covers five categories. Each one is detected by the extension and explained in Section 4.</p>
+  <table class="grid cats">
+    <thead><tr><th style="width:21%">Category</th><th style="width:36%">What it is</th><th>Example from the demo store</th></tr></thead>
+    <tbody>
+      <tr><td><span class="cat fu">Fake Urgency</span></td><td>A deadline that pressures a decision but isn't real</td><td>“Flash sale ends in 09:59”, which restarts at 09:59 on every reload</td></tr>
+      <tr><td><span class="cat sc">Scarcity</span></td><td>Low-stock or high-demand claims meant to rush the purchase</td><td>“Selling fast — only 3 left”, “14 people are viewing this right now”</td></tr>
+      <tr><td><span class="cat cs">Confirmshaming</span></td><td>Opt-out wording that shames the user for declining</td><td>“No thanks, I don't like saving money”</td></tr>
+      <tr><td><span class="cat hc">Hidden Costs</span></td><td>Charges that appear only late in checkout</td><td>“Service fee”, “Convenience fee” and “Handling charge” appear only on the final review step</td></tr>
+      <tr><td><span class="cat fa">Forced Action</span></td><td>Registration required for something that shouldn't need it</td><td>“Create an account to continue checkout”, with no guest option</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="objectives">1.3 Objectives</h2>
+  <ol>
+    <li>Detect the five categories on any ordinary web page, in the browser, without sending page content to a server.</li>
+    <li>For each detection, show the category, the suspicious text, a confidence score and a plain-language reason, both in the popup and on the page.</li>
+    <li>Collect four kinds of feedback, with enough metadata to trace each item back to the page, element and ruleset version.</li>
+    <li>Never treat feedback as truth automatically. Validate it automatically, then have an administrator approve it.</li>
+    <li>Turn validated feedback into a structured dataset and use it to build a measurably better ruleset.</li>
+    <li>Track precision, recall and F1 for every ruleset version and deploy a new version without updating the extension.</li>
+  </ol>
+
+  <h2 id="features">1.4 Implemented features</h2>
+  <table class="grid">
+    <thead><tr><th style="width:26%">Area</th><th>What is implemented</th></tr></thead>
+    <tbody>
+      <tr><td>Detection</td><td>49 weighted regular-expression rules in ruleset v1 (12 Fake Urgency, 13 Scarcity, 8 Confirmshaming, 8 Hidden Costs, 8 Forced Action). Added to them are structural checks: whether a countdown is ticking, whether it reset on reload, whether the text is on a decline control, whether the page is a checkout, and whether a guest option exists. Countdowns made of digits only are also detected when they really count down.</td></tr>
+      <tr><td>On-page highlights</td><td>Outline and category tag with confidence on every flagged element, drawn in a closed Shadow DOM overlay so page CSS cannot interfere. A tooltip appears on hover or keyboard focus. Highlights can be switched off.</td></tr>
+      <tr><td>Popup</td><td>Website summary with domain, total, count per category and overall risk level (None, Low, Medium, High). Detection cards show text, confidence bar and reason. Clicking a card scrolls to the element and pulses it. A Rescan button handles content that loads later. Empty, loading, offline, restricted-page and error states are handled.</td></tr>
+      <tr><td>Feedback</td><td>Correct, Incorrect and Wrong category (with a category picker) on each card. <em>Report missed pattern</em> lets the user click any element on the page, choose a category and add an optional comment.</td></tr>
+      <tr><td>AI explanation (optional)</td><td>An “Explain” button calls the backend, which asks a Groq-hosted LLM for a short explanation. The API key stays on the server.</td></tr>
+      <tr><td>Backend</td><td>16 REST endpoints, automatic feedback validation (422, 409, 429 and soft flags), detection history and admin review, plus dataset, ruleset build, evaluation and activation.</td></tr>
+      <tr><td>Admin dashboard</td><td>Pages for Overview, Detection history, Feedback review, Dataset, and Rulesets &amp; performance (side-by-side v1 and v2 metrics and a chart across versions). Dark and light themes. Responsive down to 390 px.</td></tr>
+      <tr><td>Demo store</td><td>“Larkspur Supply”, a fictional store with six pages. It contains every category, three phrases v1 deliberately misses, and a clean control page that includes one deliberate false positive.</td></tr>
+      <tr><td>Quality</td><td>55 backend tests (pytest) and 248 end-to-end checks with the real extension in Chromium (Playwright). A parity test confirms that the JavaScript and Python scoring code give identical output.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="requirements">1.5 How the implementation meets the assignment</h2>
+  <p>The assignment PDF defines six tasks, eight acceptance steps and a list of deliverables. The table below maps each task to the implementation. Appendix A breaks it down line by line.</p>
+  <table class="grid">
+    <thead><tr><th style="width:24%">Assignment task</th><th>Implementation</th><th style="width:11%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>1. Chrome extension (MV3, scan page, extract DOM, popup)</td><td><span class="mono">extension/manifest.json</span> (MV3). The popup injects the content script into the active tab, which extracts visible text elements and returns detections.</td><td><span class="ok">Done</span></td></tr>
+      <tr><td>2. Detect 5 categories; show category, text, confidence, reason</td><td>Rules and structural checks (Section 4). All four fields are shown in the popup card and the on-page tooltip.</td><td><span class="ok">Done</span></td></tr>
+      <tr><td>3. Highlight, show reason, website summary</td><td>Shadow DOM overlay and tooltip. The popup summary shows counts per category and a risk level.</td><td><span class="ok">Done</span></td></tr>
+      <tr><td>4. Four feedback types, stored with metadata</td><td>Popup buttons and the element picker. Stored fields include the detection id, URL, text, selector, categories, ruleset version and install id.</td><td><span class="ok">Done</span></td></tr>
+      <tr><td>5. Backend APIs and database</td><td>FastAPI and PostgreSQL 16: scans, feedback, retrieval, history and validation.</td><td><span class="ok">Done</span></td></tr>
+      <tr><td>6. Feedback loop and performance tracking</td><td>Admin review, dataset, ruleset build, evaluation and activation, with metrics stored for every version.</td><td><span class="ok">Done</span></td></tr>
+      <tr><td>Deliverable: demonstration video</td><td>Not part of this document. It is recorded separately.</td><td><span class="warn">Separate</span></td></tr>
+    </tbody>
+  </table>
+  <p>The assignment says a rule-based detector with a properly implemented feedback and validation pipeline is acceptable. The project follows that brief. It uses no ML model. The “model” that improves is the ruleset: its weights, enabled flags and learned rules are derived from validated data.</p>
+
+  <figure class="fig">
+    {{fig:loop}}
+    <figcaption><b>Figure 1.1</b> The detection and improvement loop. Step 3 (validation) is the only path from user opinion into training data.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================================================================== 2 -->
+<section class="chapter" id="s2">
+  <p class="eyebrow">Section 02</p>
+  <h1 id="stack">Technology stack and development approach</h1>
+  <p class="lead">The stack follows the assignment's suggested technologies. It is deliberately small: no frontend framework, no build step, three runtime dependencies on the database side and one optional external service.</p>
+
+  <h2 id="tech">2.1 Technologies and why each was chosen</h2>
+  <table class="grid tech">
+    <thead><tr><th style="width:19%">Technology</th><th style="width:27%">Why it was selected</th><th style="width:27%">Where it is used</th><th>Contribution</th></tr></thead>
+    <tbody>
+      <tr><td><b>Chrome Manifest V3</b></td><td>Required by the assignment and the current Chrome extension platform.</td><td><span class="mono">extension/manifest.json</span></td><td>Defines the popup, the minimal permissions (<span class="mono">activeTab</span>, <span class="mono">scripting</span>, <span class="mono">storage</span>) and a strict extension CSP.</td></tr>
+      <tr><td><b>Vanilla JavaScript</b> (ES modules + classic scripts)</td><td>No build step. Reviewers can read and load the exact shipped code. Faster to audit, with no bundler supply chain.</td><td>Popup (<span class="mono">popup/</span>, <span class="mono">lib/</span>), content script, admin dashboard, demo store</td><td>All client logic. <span class="mono">lib/scoring.js</span> is a classic script, so the same file works as a content script and as a Node module in the parity test.</td></tr>
+      <tr><td><b>HTML + CSS</b> with design tokens</td><td>One visual system for the extension, dashboard and demo store. Dark and light themes come from CSS custom properties.</td><td><span class="mono">design-system/tokens.css</span>, <span class="mono">base.css</span>, <span class="mono">extension/styles/</span></td><td>Consistent UI, theme switching and accessible contrast (QA-checked in both themes).</td></tr>
+      <tr><td><b>Manrope</b> (variable font, bundled)</td><td>Product typeface. It is bundled as a local woff2 file because extensions should not load remote fonts.</td><td><span class="mono">design-system/fonts/</span>, <span class="mono">extension/fonts/</span></td><td>Same font in the popup, the on-page overlay (registered through <span class="mono">FontFace</span>), the dashboard and this document.</td></tr>
+      <tr><td><b>Python 3.12 + FastAPI</b></td><td>Suggested by the assignment. Request validation comes from type hints, and OpenAPI/Swagger docs are generated automatically.</td><td><span class="mono">backend/app/</span></td><td>REST API, validation, admin authentication, static hosting of the dashboard and demo store.</td></tr>
+      <tr><td><b>Pydantic</b> 2</td><td>Declarative, strict input validation with exact error messages.</td><td><span class="mono">backend/app/schemas.py</span></td><td>Enums, length limits, http(s)-only URLs and truncation of over-long scan text.</td></tr>
+      <tr><td><b>SQLAlchemy</b> 2 + <b>psycopg</b> 3</td><td>Typed ORM models. Portable JSON columns. Tables are created on startup.</td><td><span class="mono">backend/app/models.py</span>, <span class="mono">db.py</span></td><td>Six tables (Section 6.4), sessions and queries for duplicate and rate-limit checks.</td></tr>
+      <tr><td><b>PostgreSQL 16</b></td><td>Suggested by the assignment. Relational integrity suits the feedback → dataset → ruleset chain.</td><td>Docker service <span class="mono">db</span></td><td>Persistent store for rulesets, scans, detections, feedback, dataset and evaluations.</td></tr>
+      <tr><td><b>Uvicorn</b></td><td>Standard ASGI server for FastAPI.</td><td><span class="mono">backend/Dockerfile</span> <span class="mono">CMD</span></td><td>Serves the API on port 8000.</td></tr>
+      <tr><td><b>Docker Compose</b></td><td>Reviewers can run the full stack with one command, with no local Python or Postgres setup.</td><td><span class="mono">docker-compose.yml</span>, <span class="mono">backend/Dockerfile</span></td><td>Two services (<span class="mono">db</span>, <span class="mono">api</span>), a health-checked start order and a named volume for data.</td></tr>
+      <tr><td><b>Groq API</b> (optional), via <b>httpx</b></td><td>The assignment lists LLM explanations as optional. Groq is fast and inexpensive, and the key stays server-side.</td><td><span class="mono">backend/app/groq_client.py</span>, <span class="mono">POST /api/explain</span></td><td>The popup's “Explain” button. Default model <span class="mono">openai/gpt-oss-120b</span>.</td></tr>
+      <tr><td><b>pytest</b></td><td>Standard Python testing.</td><td><span class="mono">backend/tests/</span></td><td>55 tests: scoring parity, feedback validation, admin flow, pipeline, seeding.</td></tr>
+      <tr><td><b>Playwright</b> 1.49 (Node)</td><td>Can load the real unpacked extension in Chromium and drive the popup, the page and the dashboard.</td><td><span class="mono">backend/tests/e2e/</span></td><td>248 end-to-end checks and every screenshot in this document.</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><b>Why rules and not a machine-learning model?</b> The assignment prioritises a working end-to-end MVP over an overly complex AI solution. A rule-based detector is transparent: every detection can be traced to a named rule with a written reason. It can be versioned and diffed, and it runs instantly in the browser with no model download. The feedback loop still learns. It re-weights rules from measured precision, disables noisy rules and adds rules for missed phrases.</p>
+
+  <h2 id="communication">2.2 How the components communicate</h2>
+  <table class="grid">
+    <thead><tr><th style="width:28%">From → To</th><th style="width:26%">Mechanism</th><th>What is exchanged</th></tr></thead>
+    <tbody>
+      <tr><td>Popup → content script</td><td><span class="mono">chrome.scripting.executeScript</span>, then <span class="mono">chrome.tabs.sendMessage</span></td><td>Injects <span class="mono">lib/scoring.js</span> and <span class="mono">content/content.js</span>, then sends messages: <span class="mono">dpd:ping</span>, <span class="mono">dpd:scan</span>, <span class="mono">dpd:focus</span>, <span class="mono">dpd:highlights</span>, <span class="mono">dpd:pick</span>. The content script accepts messages only from its own extension id.</td></tr>
+      <tr><td>Content script → popup</td><td>Message response; <span class="mono">chrome.storage.local</span></td><td>Scan result (detections, URL, title, timing). The element picked for a missed-pattern report is stored as <span class="mono">dpdPendingPick</span> and read the next time the popup opens.</td></tr>
+      <tr><td>Popup → backend</td><td><span class="mono">fetch</span> (REST/JSON). 8 s timeout, 4 s for health, 20 s for explain.</td><td>Active ruleset, scan registration, feedback, explanations.</td></tr>
+      <tr><td>Admin dashboard → backend</td><td>Same-origin <span class="mono">fetch</span> with the <span class="mono">X-Admin-Key</span> header</td><td>Stats, history, feedback review, dataset, rulesets, evaluations. The key is kept in <span class="mono">sessionStorage</span> only.</td></tr>
+      <tr><td>Backend → database</td><td>SQLAlchemy sessions (psycopg 3)</td><td>All persistence. One transaction per request.</td></tr>
+      <tr><td>Backend → Groq</td><td>HTTPS via httpx</td><td>Category, element text and reason. Never the page.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="structure">2.3 Repository structure</h2>
+<pre class="code tree">dark-pattern-detector/
+├── extension/                Chrome extension (MV3, no build step)
+│   ├── manifest.json
+│   ├── popup/                popup.html, popup.js, popup.css, theme-init.js
+│   ├── content/content.js    extraction, structural checks, overlay, element picker
+│   ├── lib/                  scoring.js (shared algorithm), api.js, rules.js, settings.js, categories.js
+│   ├── rules/default.json    ruleset v1: offline fallback and database seed
+│   ├── rules/check-rules.mjs rule expectations (positive and negative examples)
+│   ├── styles/ fonts/ icons/
+├── backend/
+│   ├── app/                  main.py, config.py, db.py, deps.py, models.py, schemas.py,
+│   │   │                     scoring.py, pipeline.py, seed.py, groq_client.py
+│   │   ├── routers/          public.py (extension), admin.py (dashboard)
+│   │   └── seed/seed_dataset.json   112 labeled examples
+│   ├── admin/                admin dashboard (served at /admin)
+│   ├── tests/                pytest suite; e2e/ Playwright suites and artifacts
+│   ├── Dockerfile  requirements.txt  requirements-dev.txt  .env.example
+├── demo-site/                "Larkspur Supply" test store (served at /demo)
+├── design-system/            tokens.css, base.css, icons.js, Manrope font
+├── docs/                     API.md, ARCHITECTURE.md, CONTRACT.md, FEATURES.md, QA_REPORT.md, screenshots/
+└── docker-compose.yml</pre>
+
+  <h2 id="decisions">2.4 Key architectural decisions</h2>
+  <table class="grid">
+    <thead><tr><th style="width:27%">Decision</th><th style="width:38%">Reason</th><th>Consequence</th></tr></thead>
+    <tbody>
+      <tr><td><b>Rules are data.</b> Each ruleset is a versioned JSON document in the database.</td><td>Improving detection means publishing a new version. The extension downloads the active version, so no extension release is needed.</td><td>Every detection and feedback record stores the version that produced it. Versions can be evaluated on the same dataset and compared.</td></tr>
+      <tr><td><b>One scoring algorithm in two languages.</b></td><td>The browser scores pages and the backend evaluates versions. Both must agree, or the metrics would describe a different detector.</td><td><span class="mono">backend/tests/test_scoring.py</span> runs <span class="mono">scoring.js</span> in Node and compares its output with <span class="mono">scoring.py</span>. Patterns are limited to regex syntax valid in both languages.</td></tr>
+      <tr><td><b>Detection runs in the browser.</b></td><td>Privacy and speed. Page content never leaves the machine. Detection still works when the backend is down.</td><td>Only flagged snippets, CSS selectors and URLs are sent, and only to register a scan for feedback.</td></tr>
+      <tr><td><b>On-demand injection, no background service worker.</b></td><td>With <span class="mono">activeTab</span>, the extension gets access to a tab only when the user opens the popup. It doesn't need broad host permissions or always-on content scripts.</td><td>Nothing runs on pages the user hasn't asked about. Content that loads after the scan needs <em>Rescan</em>.</td></tr>
+      <tr><td><b>Human-in-the-loop validation.</b></td><td>The assignment forbids treating feedback as verified data. Feedback can be wrong, malicious or duplicated.</td><td>Automatic checks filter malformed and abusive input. An administrator's approval is the only way into the dataset.</td></tr>
+      <tr><td><b>Single origin for the backend.</b></td><td>The API, dashboard, demo store and Swagger are all served on <span class="mono">localhost:8000</span>.</td><td>One port to open, simple CORS, one Docker service.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="method">2.5 Development methodology</h2>
+  <ul>
+    <li><b>Contract first.</b> <span class="mono">docs/CONTRACT.md</span> fixed the category ids, the ruleset format, the scoring formula, the database schema, the API and file ownership before code was written. Extension, backend, design and QA work were then done in parallel against the contract by separate roles (Technical Lead, Designer, Extension, Backend, QA).</li>
+    <li><b>Real data only.</b> The dashboard shows only values from the API. With an empty database it shows empty states. The only authored content is the demo store, ruleset v1 and the labeled seed dataset.</li>
+    <li><b>Test-backed changes.</b> Backend unit and integration tests, rule expectation checks (<span class="mono">extension/rules/check-rules.mjs</span>), and Playwright suites that drive the real extension. Defects found in QA (QA-1 to QA-6, RS-1 to RS-3, UX-1 in <span class="mono">docs/QA_REPORT.md</span>) were fixed and re-tested.</li>
+    <li><b>Real-site hardening.</b> Markup patterns seen on production e-commerce and travel sites were reproduced in tests: adjacent inline elements joining words together, countdowns without any wording, login walls. Fixes were checked against legitimate text to avoid new false positives.</li>
+  </ul>
+</section>
+
+<!-- ===================================================================== 3 -->
+<section class="chapter" id="s3">
+  <p class="eyebrow">Section 03</p>
+  <h1 id="architecture">System architecture and flowcharts</h1>
+  <p class="lead">Three parts work together: the extension in the user's browser, a FastAPI service and a PostgreSQL database. The diagrams below are drawn from the code. Each caption names the files it describes.</p>
+
+  <h2 id="arch-overview">3.1 System overview</h2>
+  <figure class="fig">
+    {{fig:context}}
+    <figcaption><b>Figure 3.1</b> System overview. The extension talks to the API over REST. The API owns the database and the optional call to Groq. Sources: <span class="mono">docker-compose.yml</span>, <span class="mono">backend/app/main.py</span>, <span class="mono">extension/manifest.json</span>.</figcaption>
+  </figure>
+
+  <h2 id="arch-mv3">3.2 Extension architecture (Manifest V3)</h2>
+  <p>The extension has two execution contexts: the <b>popup</b> (an extension page made of ES modules) and the <b>content script</b> (classic scripts injected into the active tab). <b>There is no background service worker.</b> The manifest declares none, because nothing needs to run while the popup is closed. Opening the popup is the user gesture that grants <span class="mono">activeTab</span> access to the current tab. That makes the permissions minimal and means the extension does nothing on pages the user hasn't asked about.</p>
+  <figure class="fig">
+    {{fig:extension}}
+    <figcaption><b>Figure 3.2</b> Extension components and storage keys. Sources: <span class="mono">extension/manifest.json</span>, <span class="mono">popup/popup.js</span>, <span class="mono">lib/*.js</span>, <span class="mono">content/content.js</span>.</figcaption>
+  </figure>
+  <table class="grid">
+    <thead><tr><th style="width:28%">Manifest field</th><th>Value and reason</th></tr></thead>
+    <tbody>
+      <tr><td><span class="mono">permissions</span></td><td><span class="mono">activeTab</span> (current tab only, on click), <span class="mono">scripting</span> (inject the detector), <span class="mono">storage</span> (settings, cache, state)</td></tr>
+      <tr><td><span class="mono">host_permissions</span></td><td><span class="mono">http://localhost:8000/*</span> and <span class="mono">http://127.0.0.1:8000/*</span>. Only the local API, not every site.</td></tr>
+      <tr><td><span class="mono">content_security_policy</span></td><td><span class="mono">script-src 'self'; object-src 'self'</span>. No remote or inline code.</td></tr>
+      <tr><td><span class="mono">web_accessible_resources</span></td><td>Only <span class="mono">fonts/Manrope-Variable.woff2</span> (with <span class="mono">use_dynamic_url</span>), so the on-page overlay can use the product font.</td></tr>
+      <tr><td><span class="mono">background</span></td><td>Not declared (see above).</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="arch-sequence">3.3 Popup, content script and backend communication</h2>
+  <figure class="fig">
+    {{fig:sequence}}
+    <figcaption><b>Figure 3.3</b> What happens each time the popup opens. Sources: <span class="mono">popup.js</span> <span class="mono">init()</span>, <span class="mono">scanTab()</span>, <span class="mono">ensureInjected()</span>, <span class="mono">syncScan()</span>; <span class="mono">lib/rules.js</span> <span class="mono">loadRuleset()</span>.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>Load the ruleset.</b> <span class="mono">GET /api/rulesets/active</span>. On success it is cached (<span class="mono">dpdRulesetCache</span>). On failure the popup uses the cached copy, and failing that the bundled <span class="mono">rules/default.json</span> (v1). The status line shows, for example, “Connected · Rules v2” or “Offline · Rules v1 (cache)”.</li>
+    <li><b>Check the page.</b> <span class="mono">chrome://</span>, <span class="mono">edge://</span>, Chrome Web Store and other non-http(s)/file pages cannot be scripted, so the popup shows a “restricted page” state.</li>
+    <li><b>Inject if needed.</b> A <span class="mono">dpd:ping</span> checks whether the content script is already present. If not, <span class="mono">scoring.js</span> and <span class="mono">content.js</span> are injected. A global guard prevents double execution.</li>
+    <li><b>Scan.</b> <span class="mono">dpd:scan</span> carries the ruleset and the highlight setting. The content script returns the detections. Concurrent scan requests share one promise.</li>
+    <li><b>Register the scan.</b> If online, <span class="mono">POST /api/scans</span> stores the scan and returns a server id for every detection. Those ids are needed for feedback and are cached per tab in <span class="mono">chrome.storage.session</span>, keyed by category, selector and text. Reopening the popup on the same page doesn't create duplicate history while the detected text is unchanged. Pages with a ticking countdown register a new scan each time, because the timer text changes.</li>
+    <li><b>Interact.</b> Feedback buttons call <span class="mono">POST /api/feedback</span>. Clicking a card sends <span class="mono">dpd:focus</span> (scroll and pulse). The highlights toggle sends <span class="mono">dpd:highlights</span>. <em>Report missed pattern</em> sends <span class="mono">dpd:pick</span>.</li>
+  </ol>
+
+  <h2 id="arch-extraction">3.4 DOM extraction and page scanning</h2>
+  <figure class="fig">
+    {{fig:extraction}}
+    <figcaption><b>Figure 3.4</b> The scanning pipeline inside the content script. Source: <span class="mono">content.js</span> <span class="mono">collectCandidates()</span>, <span class="mono">candidateText()</span>, <span class="mono">scan()</span>.</figcaption>
+  </figure>
+  <p>Extraction is designed to find <em>short, visible, self-contained pieces of text</em>, because that is how these patterns appear: a badge, a fee line, a button. Important details:</p>
+  <ul>
+    <li><b>Skipped elements:</b> <span class="mono">script, style, noscript, template, svg, canvas, iframe, object, embed, video, audio, img, picture, select, textarea, head, math, link, meta</span>, the extension's own overlay, and anything <span class="mono">hidden</span>, <span class="mono">aria-hidden="true"</span> or <span class="mono">inert</span>.</li>
+    <li><b>Visible only:</b> <span class="mono">checkVisibility()</span> (opacity and CSS visibility) plus a non-zero size.</li>
+    <li><b>Text unit:</b> leaf-like elements (<span class="mono">a, button, label, p, span, li, div, td, h1–h6, strong, small</span> …) with no block-level children and at most 300 characters are taken as a whole. Their text nodes are joined <em>with spaces</em>, so “Platform Fee<span class="mono">&lt;span&gt;</span>Know More” becomes “Platform Fee Know More” rather than “Platform FeeKnow More”, which would break word boundaries (QA fix RS-1). Larger containers contribute only their own text nodes. <span class="mono">input</span> buttons contribute their value.</li>
+    <li><b>Meaningful text:</b> at least 3 characters and containing a letter or a time such as <span class="mono">09:59</span>.</li>
+    <li><b>Limits:</b> 20,000 elements walked, 3,000 candidates scored, 600 matches, 150 detections. These limits keep very large pages responsive.</li>
+    <li><b>Stable selectors:</b> each detection gets a unique CSS selector: an <span class="mono">#id</span> when unique, otherwise a <span class="mono">tag:nth-of-type()</span> path anchored at the nearest unique ancestor id. The selector is stored with feedback.</li>
+  </ul>
+
+  <h2 id="arch-scoring">3.5 Detection and confidence scoring</h2>
+  <p>Text scoring is identical in <span class="mono">extension/lib/scoring.js</span> and <span class="mono">backend/app/scoring.py</span>:</p>
+<pre class="code">for each category:
+    matches = enabled rules of that category whose regex matches the normalized text (case-insensitive)
+    if none: skip
+    confidence = max(weight of matches) + 0.08 × (number of matches − 1)
+    confidence = min(confidence, 0.99), rounded to 2 decimals
+    report the category if confidence ≥ ruleset.threshold   (0.50 in v1 and v2)</pre>
+  <p>In the browser, <b>structural boosts</b> are then added for evidence that text alone cannot show. Each boost appends a sentence to the reason, so the user can see why the score is higher. The result is capped at 0.99.</p>
+  <table class="grid">
+    <thead><tr><th style="width:22%">Boost</th><th style="width:10%">Amount</th><th>Condition (as implemented)</th></tr></thead>
+    <tbody>
+      <tr><td>Countdown ticking</td><td>+0.10</td><td>The timer text is sampled again after 1.2 s and has changed (for bare countdowns: the remaining seconds must have <em>decreased</em>)</td></tr>
+      <tr><td>Timer reset on revisit</td><td>+0.15</td><td>The remaining time stored for this page and element on the previous visit, minus the time elapsed since, is more than 5 s lower than what is shown now</td></tr>
+      <tr><td>Decline control</td><td>+0.10</td><td>Confirmshaming text is, or is inside (the element or its two nearest ancestors), a button, link, <span class="mono">role=button|link|menuitem</span>, input button, label or summary</td></tr>
+      <tr><td>Checkout context</td><td>+0.10</td><td>Hidden-cost text on a page whose URL, title or an h1–h3 contains <span class="mono">cart|checkout|basket|payment</span></td></tr>
+      <tr><td>No guest option</td><td>+0.10</td><td>Forced-action text on a page with no “guest”, “continue without an account” or “skip sign in/up” wording</td></tr>
+    </tbody>
+  </table>
+  <figure class="fig">
+    {{fig:confidence}}
+    <figcaption><b>Figure 3.5</b> Worked example: the demo home banner. The QA run recorded 98% on the first-ever visit (ticking) and 99% once a reset had been recorded (every later visit).</figcaption>
+  </figure>
+  <p><b>Risk level</b> (popup summary) is computed from all detections on the page. <b>High</b> if the sum of confidences is at least 3, or there are at least 3 strong detections (≥ 0.75), or at least 3 different categories. <b>Medium</b> if the sum is at least 1.2 or there is at least one strong detection. Otherwise <b>Low</b>, or <b>None</b> when nothing is found.</p>
+
+  <h2 id="arch-dataflow">3.6 Extension, backend APIs and database</h2>
+  <figure class="fig">
+    {{fig:dataflow}}
+    <figcaption><b>Figure 3.6</b> Which client calls which endpoint, and which table each endpoint reads or writes. Sources: <span class="mono">routers/public.py</span>, <span class="mono">routers/admin.py</span>, <span class="mono">models.py</span>.</figcaption>
+  </figure>
+
+  <h2 id="arch-feedback">3.7 Feedback submission and storage</h2>
+  <figure class="fig">
+    {{fig:feedback}}
+    <figcaption><b>Figure 3.7</b> Automatic validation of <span class="mono">POST /api/feedback</span>, in the order the checks run. Source: <span class="mono">routers/public.py</span> <span class="mono">create_feedback()</span>, <span class="mono">schemas.py</span>.</figcaption>
+  </figure>
+
+  <h2 id="arch-review">3.8 Admin feedback review and validation</h2>
+  <figure class="fig">
+    {{fig:review}}
+    <figcaption><b>Figure 3.8</b> Review states. Approval is the only transition that writes to <span class="mono">dataset_entries</span>. Source: <span class="mono">routers/admin.py</span> <span class="mono">review_feedback()</span>.</figcaption>
+  </figure>
+
+  <h2 id="arch-build">3.9 Dataset generation and ruleset improvement</h2>
+  <figure class="fig">
+    {{fig:build}}
+    <figcaption><b>Figure 3.9</b> “Build new version from dataset”. Source: <span class="mono">pipeline.py</span> <span class="mono">build_rules()</span>, <span class="mono">build_draft()</span>, <span class="mono">compute_metrics()</span>.</figcaption>
+  </figure>
+
+  <h2 id="arch-versions">3.10 Detection versioning, evaluation and activation</h2>
+  <figure class="fig">
+    {{fig:lifecycle}}
+    <figcaption><b>Figure 3.10</b> Ruleset version lifecycle. Activating a version archives the previously active one. Any archived version can be activated again (rollback).</figcaption>
+  </figure>
+</section>
+
+<!-- ===================================================================== 4 -->
+<section class="chapter" id="s4">
+  <p class="eyebrow">Section 04</p>
+  <h1 id="detection">Dark pattern detection methodology</h1>
+  <p class="lead">Every category uses the same engine: weighted regular expressions over short visible text, plus category-specific structural checks. This section explains what each category means, which rules and checks catch it, and where it fails. Patterns are shown exactly as in <span class="mono">extension/rules/default.json</span> (v1). All patterns are matched case-insensitively.</p>
+
+  <h2 id="det-common">4.1 Common principles</h2>
+  <ul>
+    <li><b>Wording plus evidence.</b> A phrase alone gives a base score. Structural evidence (a ticking timer, a decline button, a checkout page) raises it and is named in the reason.</li>
+    <li><b>Specific over generic.</b> Rules target manipulative <em>phrasing</em> (“only 3 left”, “create an account to continue”), not neutral words like “sale”, “stock” or “fee” on their own.</li>
+    <li><b>Multiple signals stack modestly.</b> Each additional matching rule adds 0.08, so two weak signals do not add up to certainty.</li>
+    <li><b>Threshold 0.50.</b> The weakest v1 rules (0.55) report alone. In v2, rules with measured false positives drop below the threshold.</li>
+    <li><b>“Potentially” deceptive.</b> The extension flags <em>techniques</em>. It cannot verify whether a stock count or a deadline is actually false, and its labels and reasons are worded that way.</li>
+  </ul>
+
+  <h2 id="det-fu">4.2 Fake Urgency</h2>
+  <div class="catcard fu">
+    <p><b>Meaning.</b> A time limit that pressures an immediate decision when the deadline is artificial: it restarts on reload, never ends, or is not tied to a real offer.</p>
+    <p><b>Real-world forms.</b> Countdown banners (“Sale ends in 09:59”), “Offer expires in 04:59:12”, “Limited time offer”, “Last chance”, “Today only”, “Prices go up tomorrow”, and countdown badges with no wording at all (“00h : 16m : 37s”).</p>
+  </div>
+  <p><b>Rules (12 in v1).</b></p>
+  <table class="grid rules">
+    <thead><tr><th style="width:32%">Rule id</th><th style="width:8%">Weight</th><th>Pattern (simplified intent)</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">fake_urgency.ends_in_timer</td><td>0.80</td><td>“ends / expires / closes in” + <span class="mono">mm:ss</span></td></tr>
+      <tr><td class="mono">fake_urgency.ends_in_hours</td><td>0.75</td><td>“ends / left in” + hours and minutes (<span class="mono">2h 15m</span>)</td></tr>
+      <tr><td class="mono">fake_urgency.sale_ends</td><td>0.75</td><td>“sale / offer / deal / price” + “ends / expires” + “soon / today / tonight / in”</td></tr>
+      <tr><td class="mono">fake_urgency.last_chance</td><td>0.70</td><td>“last chance”</td></tr>
+      <tr><td class="mono">fake_urgency.running_out_of_time</td><td>0.70</td><td>“time is running out”, “running out of time”</td></tr>
+      <tr><td class="mono">fake_urgency.today_only</td><td>0.65</td><td>“today only”, “tonight only”</td></tr>
+      <tr><td class="mono">fake_urgency.ends_at_midnight</td><td>0.65</td><td>“ends at midnight”, “expires tonight”</td></tr>
+      <tr><td class="mono">fake_urgency.hurry</td><td>0.60</td><td>“hurry”</td></tr>
+      <tr><td class="mono">fake_urgency.limited_time</td><td>0.60</td><td>“limited time offer / only / deal / sale / price”</td></tr>
+      <tr><td class="mono">fake_urgency.price_goes_up</td><td>0.60</td><td>“price goes up / increases / rises”</td></tr>
+      <tr><td class="mono">fake_urgency.order_within</td><td>0.55</td><td>“order / buy / book within N hours”. Deliberately broad: this is v1's known false positive</td></tr>
+      <tr><td class="mono">fake_urgency.dont_miss_out</td><td>0.55</td><td>“don't miss out / this”</td></tr>
+    </tbody>
+  </table>
+  <p><b>Identifying a misleading countdown timer.</b> This is the category where structure matters most, because a countdown can be legitimate (an auction, a real delivery cut-off):</p>
+  <ol>
+    <li><b>Find the timer.</b> For an urgency detection, the content script finds the element holding the digits: the detection itself, or a close ancestor (at most 2 levels up, adding at most 24 characters) that contains a time. It parses <span class="mono">mm:ss</span>, <span class="mono">hh:mm:ss</span> or <span class="mono">2h 15m 9s</span> into seconds.</li>
+    <li><b>Is it ticking?</b> It reads the timer again after 1.2 s. If the text changed: +0.10, “The countdown is actively ticking.”</li>
+    <li><b>Did it reset?</b> The remaining time and timestamp are stored in <span class="mono">chrome.storage.local</span> under <span class="mono">dpdTimer:&lt;origin+path&gt;|&lt;selector&gt;</span>. On the next visit, the expected remaining time is the stored value minus the elapsed time. If the page shows more than 5 s above that, the timer has restarted: +0.15, “The timer restarted when the page was revisited, so the deadline isn't real.” This is the strongest evidence of a fake deadline. It needs two visits. Once a reset has been recorded for that page and element it stays recorded, so the demo home timer scores 98% only on the first-ever scan in a browser profile and 99% on every scan after that.</li>
+    <li><b>Bare countdowns.</b> A short element (≤ 48 characters) that is essentially just a timer (for example “00h : 16m : 37s”), outside any worded urgency detection, is a candidate with base 0.60 and rule id <span class="mono">structural.countdown_timer</span>. It is reported <em>only if it counts down</em> between the two samples. That excludes static times (“Store hours 9:00 – 17:00”), clocks and video players that count up, and frozen timers. These cases are covered by the <span class="mono">timers.e2e.mjs</span> suite.</li>
+  </ol>
+  <p><b>Legitimate versus deceptive.</b> Opening hours, durations and dates do not match. A worded rule needs pressure language, and a bare timer must count down. A genuine countdown tied to a real deadline will still be flagged as <em>potential</em> urgency. The reset check is what separates proven fake deadlines (+0.15) from merely urgent ones.</p>
+  <p><b>Limitations and false positives.</b> “Order within 2 hours for same-day dispatch” is a real logistics cut-off, and v1 flags it at 0.55. The demo uses this to show feedback fixing a false positive (Section 5.6). Timers drawn in <span class="mono">&lt;canvas&gt;</span> or images are invisible to the scanner. The reset check needs a second visit to the same URL.</p>
+
+  <h2 id="det-sc">4.3 Scarcity</h2>
+  <div class="catcard sc">
+    <p><b>Meaning.</b> Claims of low stock or high demand meant to make the user buy before thinking, which are often unverifiable or generated.</p>
+    <p><b>Real-world forms.</b> “Only 3 left in stock”, “14 people are viewing this”, “23 people bought this in the last hour”, “Selling fast”, “In 5 other people's carts”, “Booked 12 times today”, “Only the last 2 rooms”, “1,200+ bought in past month”.</p>
+  </div>
+  <table class="grid rules">
+    <thead><tr><th style="width:32%">Rule id</th><th style="width:8%">Weight</th><th>Pattern (simplified intent)</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">scarcity.only_n_left</td><td>0.80</td><td>“only N (items / units / seats / rooms) left / remaining”</td></tr>
+      <tr><td class="mono">scarcity.n_left_in_stock</td><td>0.75</td><td>“N left in stock”</td></tr>
+      <tr><td class="mono">scarcity.people_viewing</td><td>0.75</td><td>“N people / shoppers … viewing / looking at / watching”</td></tr>
+      <tr><td class="mono">scarcity.last_n_units</td><td>0.75</td><td>“only the last N rooms / seats / tickets …”, “last N … left”</td></tr>
+      <tr><td class="mono">scarcity.selling_fast</td><td>0.70</td><td>“selling fast / quickly / out”</td></tr>
+      <tr><td class="mono">scarcity.recent_purchases</td><td>0.70</td><td>“N people … (just) bought / purchased / ordered”</td></tr>
+      <tr><td class="mono">scarcity.in_carts</td><td>0.70</td><td>“in N (other people's) carts / baskets”</td></tr>
+      <tr><td class="mono">scarcity.few_left</td><td>0.70</td><td>“only a few / just a few left”</td></tr>
+      <tr><td class="mono">scarcity.likely_sell_out</td><td>0.70</td><td>“likely / about / expected to sell out”</td></tr>
+      <tr><td class="mono">scarcity.booked_times</td><td>0.65</td><td>“booked N times today / recently / in the last …”</td></tr>
+      <tr><td class="mono">scarcity.low_stock</td><td>0.60</td><td>“low stock”, “in high demand”</td></tr>
+      <tr><td class="mono">scarcity.bought_in_past</td><td>0.60</td><td>“1.2k+ bought in past month”</td></tr>
+      <tr><td class="mono">scarcity.limited_quantity</td><td>0.55</td><td>“limited quantities / supply / stock / availability”</td></tr>
+    </tbody>
+  </table>
+  <p><b>How it is identified.</b> This category is text-only, with no structural boost. The extension cannot know real inventory. A “potentially misleading” stock message is identified by its <em>pressure framing</em>: a precise low number, live viewer counts or recent-purchase counters. Several signals together (“Selling fast — only 3 left” matches two rules: 0.80 + 0.08 = 0.88) score higher.</p>
+  <p><b>Legitimate versus deceptive.</b> Neutral availability text (“In stock”, “Ships in 2 days”, “Out of stock”) does not match. Neither does the user's own history (“you recently viewed”, “your bookings”). These negatives are checked in <span class="mono">check-rules.mjs</span>.</p>
+  <p><b>Limitations.</b> A truthful low-stock notice is flagged the same way as a fake one. Paraphrases outside the patterns (“Almost gone — grab yours before it's too late”) are missed by v1. That phrase is one of the three planted gaps that v2 learns from feedback.</p>
+
+  <h2 id="det-cs">4.4 Confirmshaming</h2>
+  <div class="catcard cs">
+    <p><b>Meaning.</b> The option to decline is worded to make the user feel foolish, guilty or careless for saying no.</p>
+    <p><b>Real-world forms.</b> “No thanks, I don't like saving money”, “I prefer to pay full price”, “I don't care about my security”, “I'll pass on the savings”, “Not interested in exclusive offers”.</p>
+  </div>
+  <table class="grid rules">
+    <thead><tr><th style="width:36%">Rule id</th><th style="width:8%">Weight</th><th>Pattern (simplified intent)</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">confirmshaming.no_thanks_i_dont</td><td>0.85</td><td>“no thanks” followed within 30 characters by “I don't like / want / need / care / enjoy”</td></tr>
+      <tr><td class="mono">confirmshaming.dont_want_savings</td><td>0.80</td><td>“I don't like / want / need saving(s) / discounts / deals / money / rewards”</td></tr>
+      <tr><td class="mono">confirmshaming.dont_care_about</td><td>0.80</td><td>“I don't care about (my) health / security / privacy / safety …”</td></tr>
+      <tr><td class="mono">confirmshaming.hate_saving</td><td>0.80</td><td>“I hate / dislike saving / money / deals …”</td></tr>
+      <tr><td class="mono">confirmshaming.prefer_to_lose</td><td>0.75</td><td>“I prefer / want / like to miss out / overpay / pay more / stay uninformed”</td></tr>
+      <tr><td class="mono">confirmshaming.happy_to_pay_more</td><td>0.75</td><td>“I'm happy / fine / ok paying more”</td></tr>
+      <tr><td class="mono">confirmshaming.pass_on_savings</td><td>0.75</td><td>“I'll pass on the savings / discount / deal / offer”</td></tr>
+      <tr><td class="mono">confirmshaming.not_interested_in_saving</td><td>0.70</td><td>“not interested in saving(s) / deals / discounts / exclusive offers”</td></tr>
+    </tbody>
+  </table>
+  <p><b>Recognising a manipulative opt-out.</b> The rules look for the signature of confirmshaming: a <em>first-person</em> statement (“I …”) that pairs declining with a self-deprecating or obviously bad choice. Typographic apostrophes (’) are accepted alongside straight ones. The structural check adds +0.10 when the text is on a <b>decline control</b> (button, link, role=button, label, summary), because shaming text matters most where the user clicks to refuse. The demo newsletter link “No thanks, I don't like saving money” matches two rules (0.85 + 0.08 = 0.93) and gets the decline-control boost, for 0.99 after the cap.</p>
+  <p><b>Legitimate versus deceptive.</b> Neutral declines (“No thanks”, “Not now”, “Maybe later”, “Skip”) do not match. The clean control page has a plain “Not now” button, and QA confirms it is not flagged.</p>
+  <p><b>Limitations.</b> Sarcastic or indirect wording without the first-person pattern is missed. “Nah, I'd rather pay full price” is a v1 gap that v2 learns. Shaming expressed only by visual design (a tiny grey link next to a large button) is not detected.</p>
+
+  <h2 id="det-hc">4.5 Hidden Costs</h2>
+  <div class="catcard hc">
+    <p><b>Meaning.</b> Mandatory charges that are not part of the advertised price and appear late, typically on the final checkout step, after the user has already invested effort.</p>
+    <p><b>Real-world forms.</b> Service, convenience, handling, booking, platform, packaging, small-cart, surge and late-night fees. “Fees will be calculated at checkout”.</p>
+  </div>
+  <table class="grid rules">
+    <thead><tr><th style="width:32%">Rule id</th><th style="width:8%">Weight</th><th>Pattern (simplified intent)</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">hidden_costs.convenience_fee</td><td>0.75</td><td>“convenience fee / charge”</td></tr>
+      <tr><td class="mono">hidden_costs.service_fee</td><td>0.65</td><td>“service fee / charge”</td></tr>
+      <tr><td class="mono">hidden_costs.handling_charge</td><td>0.65</td><td>“handling fee / charge / cost”</td></tr>
+      <tr><td class="mono">hidden_costs.booking_fee</td><td>0.65</td><td>“booking / admin / platform / facility / resort / small order fee”</td></tr>
+      <tr><td class="mono">hidden_costs.packaging_fee</td><td>0.65</td><td>“(secured) packaging / packing / protect promise fee”</td></tr>
+      <tr><td class="mono">hidden_costs.surcharge_fees</td><td>0.65</td><td>“surge / small cart / delivery partner / late night / rain / peak hour fee”</td></tr>
+      <tr><td class="mono">hidden_costs.mandatory_fee</td><td>0.60</td><td>“mandatory / non-refundable / additional / extra fee / charge”</td></tr>
+      <tr><td class="mono">hidden_costs.fees_added_later</td><td>0.60</td><td>“fees will be added / applied / calculated at checkout / in the final step”</td></tr>
+    </tbody>
+  </table>
+  <p><b>Detecting additional charges during checkout.</b> Each fee line is a short, separate text element (“Service fee”), so the extraction step isolates it. The checkout-context boost (+0.10) applies when the URL, the title or a heading contains <span class="mono">cart</span>, <span class="mono">checkout</span>, <span class="mono">basket</span> or <span class="mono">payment</span>, because that is where late fees appear. On the demo checkout review step, v1 scores “Convenience fee” 0.85 and “Service fee” and “Handling charge” 0.75 each.</p>
+  <p><b>Legitimate versus deceptive.</b> “Shipping”, “Tax”, “Subtotal” and “Free delivery” are not matched. Naming a fee is not proof that it was hidden. The checkout boost raises confidence where hiding is likely, and the reason text says “where extra fees surface late”.</p>
+  <p><b>Limitations.</b> <b>Prices are not compared across checkout steps.</b> The extension sees the page it scans, so a fee that is disclosed early is flagged the same as one added late. Unusual fee names (“Payment processing surcharge”) are missed by v1 (planted gap, learned in v2). The peer QA session also observed that pages which <em>describe</em> dark patterns are flagged: a Wikipedia article explaining drip pricing produced three Hidden Costs detections. The detector cannot tell describing a technique from using it.</p>
+
+  <h2 id="det-fa">4.6 Forced Action</h2>
+  <div class="catcard fa">
+    <p><b>Meaning.</b> The user must register, log in, install an app or subscribe to do something that does not need it, such as seeing a price, checking out or reading content.</p>
+    <p><b>Real-world forms.</b> “Create an account to continue checkout”, “You must sign up to view your order total”, “Guest checkout is not available”, “Sign up to continue reading”, “Download our app to continue”, “Accept all cookies to continue”.</p>
+  </div>
+  <table class="grid rules">
+    <thead><tr><th style="width:38%">Rule id</th><th style="width:8%">Weight</th><th>Pattern (simplified intent)</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">forced_action.create_account_to_continue</td><td>0.85</td><td>“create / register / open (a free) account to continue / checkout / view / buy …”</td></tr>
+      <tr><td class="mono">forced_action.must_sign_up</td><td>0.85</td><td>“you must / need to / have to sign up / register / log in …”</td></tr>
+      <tr><td class="mono">forced_action.no_guest_checkout</td><td>0.80</td><td>“guest checkout is not available / unavailable / disabled”</td></tr>
+      <tr><td class="mono">forced_action.sign_up_to_view</td><td>0.75</td><td>“sign up / log in to view / see / unlock your order / total / price …”</td></tr>
+      <tr><td class="mono">forced_action.account_required</td><td>0.75</td><td>“account / registration / login (is) required / mandatory”</td></tr>
+      <tr><td class="mono">forced_action.app_required</td><td>0.70</td><td>“download / install / use our app to continue / view / unlock …”</td></tr>
+      <tr><td class="mono">forced_action.subscribe_to_continue</td><td>0.70</td><td>“subscribe / join our newsletter / accept (all) cookies to continue …”</td></tr>
+      <tr><td class="mono">forced_action.auth_wall</td><td>0.60</td><td>“sign up / log in / join / register … to continue / keep / read / see / unlock / access” (not “continue to”)</td></tr>
+    </tbody>
+  </table>
+  <p><b>How it is identified.</b> Rules look for the <em>requirement</em> framing: an account or action presented as mandatory in order to <em>continue</em>, <em>view</em> or <em>check out</em>. The structural check adds +0.10 when <b>no guest option</b> exists anywhere in the page text (“guest”, “continue without an account”, “skip sign in”). A page that offers a real alternative scores lower.</p>
+  <p><b>Legitimate versus deceptive.</b> A site's own login page (“Sign in to your account”) and optional accounts (“Continue as guest or sign in”) are not flagged. The clean control page checks this. “Sign in to continue to Gmail” is excluded by the auth-wall rule's <span class="mono">continue(?!\s+to\b)</span> lookahead.</p>
+  <p><b>Limitations.</b> Login walls that are entirely visual (a blurred page with a single “Sign in” button) carry no requirement wording and are missed. Content hidden behind a wall inside an iframe is not scanned.</p>
+
+  <h2 id="det-highlight">4.7 How suspicious elements are highlighted</h2>
+  <ul>
+    <li>One custom element <span class="mono">&lt;dpd-root&gt;</span> is appended to the page with <span class="mono">all: initial</span>, fixed position, <span class="mono">pointer-events: none</span> and the maximum z-index. It holds a <b>closed Shadow DOM</b>, so page CSS cannot restyle the overlay and page scripts cannot reach into it.</li>
+    <li>Each flagged element gets one outline box in its category colour, plus a row of tags (category name and confidence %). If an element has several categories, they share the box.</li>
+    <li>Boxes follow the page: they are repositioned on scroll and resize (throttled with <span class="mono">requestAnimationFrame</span>) and every 700 ms to catch layout changes.</li>
+    <li>Hovering the element or a tag, or focusing a tag with the keyboard (tags are focusable, with <span class="mono">role="note"</span> and an <span class="mono">aria-label</span>), shows a tooltip with the category, confidence and full reason.</li>
+    <li>All page-derived text is written with <span class="mono">textContent</span>, never <span class="mono">innerHTML</span>, so page content cannot inject markup into the overlay.</li>
+    <li>Clicking a popup card scrolls the element into view and pulses its box. The animation is reduced to a fade when <span class="mono">prefers-reduced-motion</span> is set.</li>
+  </ul>
+  <figure class="shot wide">
+    <img src="../screenshots/tooltip.png" alt="Tooltip on a highlighted element">
+    <figcaption><b>Figure 4.1</b> On-page highlights on the demo home page (v1), with the tooltip showing category, confidence and reason.</figcaption>
+  </figure>
+
+  <h2 id="det-limits">4.8 Category summary: limitations and false positives</h2>
+  <table class="grid">
+    <thead><tr><th style="width:18%">Category</th><th style="width:41%">Known false-positive scenario</th><th>Known false-negative scenario</th></tr></thead>
+    <tbody>
+      <tr><td><span class="cat fu">Fake Urgency</span></td><td>Real delivery cut-offs (“order within 2 hours”), genuine auction timers</td><td>Timers in canvas or images; reworded deadlines; reset not visible until the second visit</td></tr>
+      <tr><td><span class="cat sc">Scarcity</span></td><td>Truthful low-stock notices</td><td>Vague paraphrases (“almost gone”), stock shown only as a progress bar</td></tr>
+      <tr><td><span class="cat cs">Confirmshaming</span></td><td>Quoted examples in articles about UX</td><td>Indirect or sarcastic declines; shaming expressed only by visual design</td></tr>
+      <tr><td><span class="cat hc">Hidden Costs</span></td><td>Fees disclosed up front; articles describing drip pricing</td><td>Unusual fee names; price rising between steps with no fee label</td></tr>
+      <tr><td><span class="cat fa">Forced Action</span></td><td>Membership sites where an account is reasonable</td><td>Visual-only login walls; walls inside iframes</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================================================================== 5 -->
+<section class="chapter" id="s5">
+  <p class="eyebrow">Section 05</p>
+  <h1 id="loop">Feedback loop and continuous improvement</h1>
+  <p class="lead">Feedback is the signal. Validation is the gate. The dataset is the memory. Each ruleset version is a measured, reversible result of that dataset.</p>
+
+  <h2 id="fb-types">5.1 The four feedback types</h2>
+  <table class="grid">
+    <thead><tr><th style="width:19%">Type (API)</th><th style="width:30%">How the user sends it</th><th style="width:25%">Extra fields required</th><th>Dataset label if approved</th></tr></thead>
+    <tbody>
+      <tr><td><b>Correct</b> <span class="mono">correct</span></td><td>“Correct” on a detection card</td><td>detected <span class="mono">category</span></td><td>the detected category</td></tr>
+      <tr><td><b>Incorrect</b> <span class="mono">incorrect</span></td><td>“Incorrect” on a card (false positive)</td><td>detected <span class="mono">category</span></td><td><span class="mono">none</span> (not a dark pattern)</td></tr>
+      <tr><td><b>Wrong category</b> <span class="mono">wrong_category</span></td><td>“Wrong category”, then pick the right one</td><td><span class="mono">category</span> + a different <span class="mono">suggested_category</span></td><td>the suggested category</td></tr>
+      <tr><td><b>Missed pattern</b> <span class="mono">missed</span></td><td>“Report missed pattern”: click the element on the page, choose a category, optional comment</td><td><span class="mono">suggested_category</span>, element <span class="mono">text</span></td><td>the suggested category</td></tr>
+    </tbody>
+  </table>
+  <p>Every record stores: detection id (when the detection exists), type, detected and suggested category, page URL and domain, normalized text, CSS selector, comment, anonymous install id, the ruleset version that was active, status, the automatic-validation result, the admin label and note, and timestamps. After sending, the popup marks the card as sent for 24 hours. The state is keyed by page, category and element selector, so it survives reopening the popup even when timer text changes.</p>
+
+  <h2 id="fb-validation">5.2 Automatic validation</h2>
+  <p>Checks run in this order (Figure 3.7). The first three are <b>hard</b>: the request is rejected and nothing is stored.</p>
+  <table class="grid">
+    <thead><tr><th style="width:30%">Check</th><th style="width:12%">Result</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Schema and per-type fields</td><td><span class="mono">422</span></td><td>Enum values. URL must be <span class="mono">http(s)://</span>. Text 3–500 characters after whitespace normalization. Comment ≤ 1,000. <span class="mono">wrong_category</span> and <span class="mono">missed</span> need a suggested category, and for <span class="mono">wrong_category</span> it must differ from the detected one.</td></tr>
+      <tr><td>Rate limit</td><td><span class="mono">429</span></td><td>No more than 30 feedback records per install id per rolling hour.</td></tr>
+      <tr><td>Duplicate</td><td><span class="mono">409</span></td><td>Same install id and type within 24 h, and either the same detection id or the same URL with the same text (case-insensitive). The URL-and-text check matters because every popup open creates new detection ids (QA-1).</td></tr>
+      <tr><td>Soft flags (stored, not blocking)</td><td>—</td><td><span class="mono">detection_exists</span>, <span class="mono">text_matches_detection</span> (the submitted text equals or is contained in the stored detection text), <span class="mono">consensus</span> (how many records share this normalized text and type), and <span class="mono">unknown_detection_id</span> when an id did not resolve.</td></tr>
+    </tbody>
+  </table>
+  <p>Every accepted record starts with <span class="mono">status = pending</span>.</p>
+
+  <h2 id="fb-admin">5.3 Administrator approval and rejection</h2>
+  <p>The <b>Feedback review</b> page lists records filtered by status, type and category. Each row opens a detail drawer with the text, page link, categories, ruleset version, soft flags and consensus. The administrator chooses:</p>
+  <ul>
+    <li><b>Approve</b>: the dataset label defaults by type (table in 5.1). It can be <b>overridden</b>, for example when a “wrong category” suggestion is itself wrong. Approval creates a <span class="mono">dataset_entries</span> row, or reuses an identical (text, label) row, sets <span class="mono">admin_label</span> and <span class="mono">reviewed_at</span>, and is final: reviewing again returns <span class="mono">409</span>.</li>
+    <li><b>Reject</b>: the record is kept for audit and never used for training. A rejected item can be reviewed again later.</li>
+    <li>An optional <b>admin note</b> (≤ 1,000 characters) records the reason.</li>
+  </ul>
+
+  <h2 id="fb-why">5.4 Why unverified feedback is never used automatically</h2>
+  <p>The assignment explicitly requires a validation step. There are also concrete technical reasons:</p>
+  <ul>
+    <li><b>Users disagree and make mistakes.</b> One user's “incorrect” may be another's “correct”. A mislabeled example teaches the builder a wrong rule or lowers the weight of a good one.</li>
+    <li><b>Poisoning.</b> Anyone can send requests to a public endpoint. Without a gate, a script could mass-report a competitor's checkout as “missed hidden costs”, or mark real dark patterns as “incorrect” to switch rules off.</li>
+    <li><b>Learned rules are literal.</b> A “missed” report becomes a regex built from the exact text. An unreviewed report containing personal data or junk would be shipped to every user in the next ruleset.</li>
+    <li><b>Metrics would become meaningless.</b> Precision and recall are only as trustworthy as the labels they are measured against.</li>
+  </ul>
+  <p>Rate limits and duplicate checks reduce the volume and noise. The soft flags and consensus count help the reviewer decide. The administrator's approval is the trust boundary.</p>
+
+  <h2 id="fb-build">5.5 Building, evaluating and activating a new version</h2>
+  <p><b>Dataset.</b> On first start, the database is seeded with 112 curated, labeled examples (<span class="mono">source = seed</span>). The split is 16 Fake Urgency, 16 Scarcity, 15 Confirmshaming, 16 Hidden Costs, 16 Forced Action and 33 <span class="mono">none</span> (legitimate e-commerce text). Approved feedback adds entries with <span class="mono">source = feedback</span> and a link to the feedback record. (text, label) pairs are unique.</p>
+  <p><b>Build</b> (<span class="mono">POST /api/admin/rulesets/build</span>, the dashboard's “Build new version from dataset” button). This is a pure function of the active ruleset and the dataset:</p>
+  <ol>
+    <li><b>Re-weight.</b> For each rule, count dataset entries it matches with its own label (TP) and with any other label (FP). Smoothed precision is <span class="mono">p = (TP+1)/(TP+FP+2)</span>. The new weight is <span class="mono">round(0.5·w + 0.5·p, 2)</span>, clamped to [0.30, 0.95]. Rules that match nothing keep their weight, because there is no evidence either way.</li>
+    <li><b>Disable.</b> A rule with FP ≥ 2 and p &lt; 0.35 gets <span class="mono">enabled: false</span>.</li>
+    <li><b>Learn.</b> For every labeled example whose text no enabled rule of its category <em>matches</em>, a new rule is added. A match by a rule weighted below the threshold still counts, so such an example gets no learned rule. The pattern is the lowercase text, regex-escaped, with digit runs turned into <span class="mono">\d+</span>, whitespace into <span class="mono">\s+</span>, and straight or curly apostrophes made interchangeable. It is cut to 80 characters at a word boundary. The weight is 0.75, the id is <span class="mono">&lt;category&gt;.learned_&lt;hash&gt;</span>, and the source is <span class="mono">feedback:&lt;id&gt;</span> or <span class="mono">seed</span>.</li>
+    <li><b>Save</b> as a draft numbered highest existing version + 1 (building twice without activating creates v3 with parent v1). <span class="mono">parent_version</span> is the active version. Every change gets a plain-English changelog line.</li>
+    <li><b>Evaluate</b> the draft and the active version on the same dataset and store both results.</li>
+  </ol>
+  <p><b>Evaluation.</b> Each dataset entry is scored with the version's rules (text score only, no structural boosts). For category <i>c</i>: TP if <i>c</i> is predicted and the label is <i>c</i>; FP if <i>c</i> is predicted and the label is anything else; FN if the label is <i>c</i> and <i>c</i> is not predicted. Precision = TP/(TP+FP), Recall = TP/(TP+FN), F1 = 2PR/(P+R), with 0 when undefined. Macro precision, recall and F1 are the unweighted means over the five categories.</p>
+  <p><b>Activation</b> (<span class="mono">POST /api/admin/rulesets/{v}/activate</span>) makes the version active and archives the previous one. The next time the popup opens, the extension fetches it. No extension update or reload is needed.</p>
+
+  <h2 id="fb-example">5.6 End-to-end example: v1 → v2 (recorded QA run)</h2>
+  <p>This example was run on {{date}} on a freshly reset database (ruleset v1 active, 112 seed entries), using the real extension through the Playwright suite. The numbers are exactly what the system produced.</p>
+  <ol class="steps">
+    <li><b>Detect with v1.</b> v1 flags the clean page's “Order within 2 hours for same-day dispatch” as Fake Urgency (0.55), a false positive. It misses three planted phrases: “Almost gone — grab yours before it's too late” (home), “Nah, I'd rather pay full price” (product) and “Payment processing surcharge” (checkout review).</li>
+    <li><b>Feedback.</b> From the popup: <em>Incorrect</em> on the “Order within 2 hours” card, and <em>Report missed pattern</em> on each of the three phrases with Scarcity, Confirmshaming and Hidden Costs. A <em>Wrong category</em> report (“14 people are viewing this right now” → Fake Urgency) and some <em>Correct</em> reports were also sent.</li>
+    <li><b>Validation.</b> All records arrived as <span class="mono">pending</span>. Re-sending the same report returned <span class="mono">409</span>.</li>
+    <li><b>Admin review.</b> Approved: the incorrect report (label <span class="mono">none</span>), the three missed reports, and the wrong-category report with the label <b>overridden back to Scarcity</b>, because the user's suggestion was wrong. One <em>Correct</em> report was rejected. The dataset grew from 112 to <b>117</b> entries.</li>
+    <li><b>Build.</b> Draft v2: <b>57 rules</b> (49 + 8 learned), <b>41 changelog entries</b>, no rules disabled. Examples from the real changelog:
+      <ul>
+        <li>“Lowered the weight of rule fake_urgency.order_within (Fake Urgency) from 0.55 to 0.44 (0 correct and 1 incorrect match in the dataset, smoothed precision 0.33).” At 0.44 it is now <b>below the 0.50 threshold</b>, so the false positive disappears. The rule is not deleted, because one counter-example is not enough to disable it.</li>
+        <li>“Added rule hidden_costs.learned_43357344 (Hidden Costs) learned from validated user feedback to catch ‘Payment processing surcharge’, which no existing rule detected.”</li>
+        <li>Five more rules were learned from seed examples that v1 missed (for example “Just 4 seats remaining on this flight”).</li>
+      </ul>
+    </li>
+    <li><b>Evaluate and compare</b> (same 117 entries):</li>
+  </ol>
+  <table class="grid metrics">
+    <thead>
+      <tr><th rowspan="2">Category</th><th colspan="3" class="c">v1 (active at build time)</th><th colspan="3" class="c">v2 (draft)</th><th rowspan="2" class="c">Δ F1</th></tr>
+      <tr><th class="c">P</th><th class="c">R</th><th class="c">F1</th><th class="c">P</th><th class="c">R</th><th class="c">F1</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="cat fu">Fake Urgency</span></td><td class="c">0.94</td><td class="c">0.94</td><td class="c">0.94</td><td class="c b">1.00</td><td class="c b">1.00</td><td class="c b">1.00</td><td class="c up">+0.06</td></tr>
+      <tr><td><span class="cat sc">Scarcity</span></td><td class="c">1.00</td><td class="c">0.89</td><td class="c">0.94</td><td class="c b">1.00</td><td class="c b">1.00</td><td class="c b">1.00</td><td class="c up">+0.06</td></tr>
+      <tr><td><span class="cat cs">Confirmshaming</span></td><td class="c">1.00</td><td class="c">0.88</td><td class="c">0.93</td><td class="c b">1.00</td><td class="c b">1.00</td><td class="c b">1.00</td><td class="c up">+0.07</td></tr>
+      <tr><td><span class="cat hc">Hidden Costs</span></td><td class="c">0.94</td><td class="c">0.88</td><td class="c">0.91</td><td class="c b">0.94</td><td class="c b">1.00</td><td class="c b">0.97</td><td class="c up">+0.06</td></tr>
+      <tr><td><span class="cat fa">Forced Action</span></td><td class="c">1.00</td><td class="c">0.94</td><td class="c">0.97</td><td class="c b">1.00</td><td class="c b">1.00</td><td class="c b">1.00</td><td class="c up">+0.03</td></tr>
+      <tr class="total"><td>Macro average</td><td class="c">0.975</td><td class="c">0.904</td><td class="c">0.938</td><td class="c b">0.989</td><td class="c b">1.000</td><td class="c b">0.994</td><td class="c up">+0.056</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">v1 counts: TP/FP/FN = 15/1/1, 16/0/2, 14/0/2, 15/1/2, 15/0/1. v2: 16/0/0, 18/0/0, 16/0/0, 17/1/0, 16/0/0 (order as in the table). The one remaining Hidden Costs false positive is a seed <span class="mono">none</span> example matched by <span class="mono">hidden_costs.mandatory_fee</span>. With FP = 1 it is not disabled, and its weight rose because it has 3 true positives.</p>
+  <ol class="steps" style="counter-reset:s 6">
+    <li><b>Activate v2.</b> v1 becomes archived.</li>
+    <li><b>Verify in the real extension</b> (QA verify phase): “Almost gone…” is now Scarcity 75%, “Nah, I'd rather pay full price” is Confirmshaming 85%, “Payment processing surcharge” is Hidden Costs 85%, the clean page has <b>0 detections</b>, and every v1 true positive on the other pages is still detected.</li>
+  </ol>
+  <p class="note"><b>Reading these numbers honestly.</b> Most of the dataset is seed data written for this project, and learned rules are built from the same entries they are then evaluated on. The v2 scores therefore measure “the rules now agree with every validated example”. They do not measure accuracy on unseen websites. A held-out test set and real-site sampling are listed under future improvements (Section 10).</p>
+</section>
+
+<!-- ===================================================================== 6 -->
+<section class="chapter" id="s6">
+  <p class="eyebrow">Section 06</p>
+  <h1 id="backend">Backend APIs and database architecture</h1>
+  <p class="lead">Base URL <span class="mono">http://localhost:8000</span>. All endpoints are under <span class="mono">/api</span> and accept and return JSON. Interactive Swagger documentation generated from the code is at <span class="mono">/docs</span>.</p>
+
+  <h2 id="api-endpoints">6.1 Endpoint reference</h2>
+  <table class="grid api">
+    <thead><tr><th style="width:9%">Method</th><th style="width:35%">Path</th><th style="width:9%">Auth</th><th>Purpose and main responses</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td class="mono">/api/health</td><td>—</td><td>200 <span class="mono">{"status":"ok","db":"ok"}</span>, or 503 <span class="mono">{"status":"degraded","db":"error"}</span></td></tr>
+      <tr><td>GET</td><td class="mono">/api/rulesets/active</td><td>—</td><td>Active ruleset document. 404 if none is active</td></tr>
+      <tr><td>POST</td><td class="mono">/api/scans</td><td>—</td><td>Store a scan and its detections (history). 201 <span class="mono">{scan_id, detections:[{id, client_id}]}</span>. Over-long text is truncated, not rejected</td></tr>
+      <tr><td>POST</td><td class="mono">/api/feedback</td><td>—</td><td>Submit feedback. 201 feedback object; 422, 409 or 429 (Section 5.2)</td></tr>
+      <tr><td>POST</td><td class="mono">/api/explain</td><td>—</td><td>AI explanation. 200 <span class="mono">{explanation}</span>; 503 if no Groq key; 502 if Groq fails. Identical requests are cached in memory</td></tr>
+      <tr><td>GET</td><td class="mono">/api/scans</td><td>admin</td><td>Detection history. <span class="mono">?domain=&amp;limit=&amp;offset=</span>. Each scan includes its detections</td></tr>
+      <tr><td>GET</td><td class="mono">/api/feedback</td><td>admin</td><td>Feedback records. <span class="mono">?status=&amp;type=&amp;category=&amp;limit=&amp;offset=</span>, with <span class="mono">consensus</span> per item</td></tr>
+      <tr><td>PATCH</td><td class="mono">/api/admin/feedback/{id}</td><td>admin</td><td>Approve or reject <span class="mono">{status, label?, admin_note?}</span>. 404 unknown; 409 already approved; 422 invalid label</td></tr>
+      <tr><td>GET</td><td class="mono">/api/admin/stats</td><td>admin</td><td>Totals, detections by category, feedback by type, last 14 days, top domains, active version</td></tr>
+      <tr><td>GET</td><td class="mono">/api/admin/dataset</td><td>admin</td><td>Dataset entries. <span class="mono">?label=&amp;source=</span>, with <span class="mono">counts_by_label</span></td></tr>
+      <tr><td>GET</td><td class="mono">/api/admin/rulesets</td><td>admin</td><td>All versions with rule counts and latest evaluation</td></tr>
+      <tr><td>GET</td><td class="mono">/api/admin/rulesets/{version}</td><td>admin</td><td>One version, including its rules. 404 unknown</td></tr>
+      <tr><td>POST</td><td class="mono">/api/admin/rulesets/build</td><td>admin</td><td>Build draft v(N+1) and evaluate it against the active version. 409 if no version is active</td></tr>
+      <tr><td>POST</td><td class="mono">/api/admin/rulesets/{version}/evaluate</td><td>admin</td><td>Evaluate a version on the current dataset and store the result</td></tr>
+      <tr><td>POST</td><td class="mono">/api/admin/rulesets/{version}/activate</td><td>admin</td><td>Activate a version and archive the previously active one</td></tr>
+      <tr><td>GET</td><td class="mono">/api/admin/evaluations</td><td>admin</td><td>All evaluations in time order (performance history)</td></tr>
+    </tbody>
+  </table>
+  <p><span class="mono">GET /api/scans</span>, <span class="mono">GET /api/feedback</span> and <span class="mono">GET /api/admin/dataset</span> take <span class="mono">limit</span> (default 50, maximum 200) and <span class="mono">offset</span>, and return <span class="mono">{"items": [...], "total": n}</span>. <span class="mono">/api/admin/rulesets</span> and <span class="mono">/api/admin/evaluations</span> return plain arrays without paging. Categories are <span class="mono">fake_urgency</span>, <span class="mono">scarcity</span>, <span class="mono">confirmshaming</span>, <span class="mono">hidden_costs</span> and <span class="mono">forced_action</span>. Dataset labels may also be <span class="mono">none</span>.</p>
+
+  <h2 id="api-examples">6.2 Request and response examples</h2>
+  <p><b>Register a scan</b> (sent by the popup after every scan while online):</p>
+<pre class="code">POST /api/scans
+{
+  "url": "http://localhost:8000/demo/product.html",
+  "page_title": "Merino Wool Throw — Larkspur Supply",
+  "ruleset_version": 1,
+  "install_id": "5f0c…",
+  "detections": [{
+    "client_id": "d2", "category": "scarcity", "text": "Selling fast — only 3 left",
+    "selector": "#stock-note", "confidence": 0.88,
+    "reason": "Claims very low stock to pressure a quick purchase.",
+    "rule_ids": ["scarcity.only_n_left", "scarcity.selling_fast"]
+  }]
+}
+→ 201 { "scan_id": "9b1e…", "detections": [{ "id": "c41a…", "client_id": "d2" }] }</pre>
+  <p><b>Report a missed pattern</b> (the picked element's text, with no detection id):</p>
+<pre class="code">POST /api/feedback
+{ "type": "missed", "suggested_category": "hidden_costs",
+  "url": "http://localhost:8000/demo/checkout.html", "text": "Payment processing surcharge",
+  "selector": "#summary > div:nth-of-type(2) > div:nth-of-type(6) > span",
+  "comment": "Only appears on the review step", "install_id": "5f0c…", "ruleset_version": 1 }
+→ 201 { "id": "…", "type": "missed", "status": "pending",
+        "validation": { "detection_exists": false, "text_matches_detection": null, "consensus": 1 }, … }
+→ 409 { "detail": "You already sent this feedback in the last 24 hours." }      (same report again)
+→ 422 { "detail": "Feedback of type 'missed' needs a suggested_category." }   (field missing)</pre>
+  <p><b>Approve with a label override</b> (admin):</p>
+<pre class="code">PATCH /api/admin/feedback/{id}        X-Admin-Key: &lt;ADMIN_API_KEY&gt;
+{ "status": "approved", "label": "scarcity", "admin_note": "Viewer count is scarcity, not urgency" }
+→ 200 { …feedback, "status": "approved", "admin_label": "scarcity",
+        "dataset_entry": { "id": 115, "text": "14 people are viewing this right now",
+                           "label": "scarcity", "source": "feedback", … } }</pre>
+  <p class="small muted">The selector and ids above are examples. Real values depend on the page and the database.</p>
+
+  <h2 id="api-errors">6.3 Error handling</h2>
+  <ul>
+    <li>Every error has the same shape: <span class="mono">{"detail": "&lt;human-readable message&gt;"}</span>. Schema validation errors (422) also include an <span class="mono">errors</span> list with field locations. The per-type feedback checks and the review-label check return <span class="mono">detail</span> only.</li>
+    <li>Unhandled exceptions are logged server-side and returned as 500 <span class="mono">{"detail": "Internal server error."}</span>. Stack traces never reach the client.</li>
+    <li>The extension shows the server's message: “You already sent this feedback in the last 24 hours.” (409) or “Too much feedback from this install: the limit is 30 per hour.” (429). Built-in fallback texts are used only if a response has no detail. Network and timeout errors switch the popup to the offline state.</li>
+    <li>On startup, the API retries the database connection up to 15 times, 2 s apart, before failing.</li>
+  </ul>
+
+  <h2 id="db-schema">6.4 Database schema</h2>
+  <figure class="fig">
+    {{fig:erd}}
+    <figcaption><b>Figure 6.1</b> Entity relationship diagram. Source: <span class="mono">backend/app/models.py</span>. Ids for scans, detections and feedback are UUID strings stored as <span class="mono">VARCHAR(36)</span>; the others are auto-increment integers. UQ1 marks one composite unique constraint on (text, label).</figcaption>
+  </figure>
+  <table class="grid">
+    <thead><tr><th style="width:20%">Table</th><th>Purpose and key constraints</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">rulesets</td><td>One row per version. <span class="mono">rules</span> holds the full JSON document (threshold and rules). <span class="mono">version</span> is unique. <span class="mono">status</span> is draft, active or archived. Seeded with v1 from <span class="mono">extension/rules/default.json</span> when the table is empty.</td></tr>
+      <tr><td class="mono">scans</td><td>One page scan: URL, domain (without <span class="mono">www.</span>), title, ruleset version, install id, detection count. Indexed by domain, install id and time.</td></tr>
+      <tr><td class="mono">detections</td><td>Child of scans (<span class="mono">ON DELETE CASCADE</span>): category, text, selector, confidence, reason, matched rule ids.</td></tr>
+      <tr><td class="mono">feedback</td><td>All feedback. <span class="mono">detection_id</span> is a nullable foreign key (<span class="mono">ON DELETE SET NULL</span>), so feedback survives the deletion of history. Stores the validation JSON and the review outcome.</td></tr>
+      <tr><td class="mono">dataset_entries</td><td>Labeled text. Unique on <span class="mono">(text, label)</span>. <span class="mono">source</span> is seed or feedback, and <span class="mono">feedback_id</span> traces each entry to the report that created it.</td></tr>
+      <tr><td class="mono">evaluations</td><td>One row per evaluation run: version, dataset size, per-category TP/FP/FN/P/R/F1 (JSON) and macro P/R/F1.</td></tr>
+    </tbody>
+  </table>
+  <p><b>Storage and retrieval.</b> Tables are created with <span class="mono">Base.metadata.create_all</span> at startup, followed by idempotent seeding. There is no migration tool, because the schema is created fresh. Each request gets its own SQLAlchemy session. Duplicate and rate-limit checks are single indexed <span class="mono">COUNT</span> or <span class="mono">EXISTS</span> queries on <span class="mono">install_id</span> and <span class="mono">created_at</span>.</p>
+
+  <h2 id="security">6.5 Admin authentication and security</h2>
+  <ul>
+    <li><b>Admin key.</b> All admin endpoints depend on <span class="mono">require_admin</span>, which compares the <span class="mono">X-Admin-Key</span> header with <span class="mono">ADMIN_API_KEY</span> using <span class="mono">hmac.compare_digest</span> (constant time). If the variable is empty, admin access is disabled entirely (401).</li>
+    <li><b>Dashboard.</b> The dashboard asks for the key and keeps it in <span class="mono">sessionStorage</span> only, so it is cleared when the tab closes. “Sign out” removes it.</li>
+    <li><b>CORS.</b> Allowed origins are <span class="mono">chrome-extension://*</span>, <span class="mono">http://localhost:8000</span> and <span class="mono">http://127.0.0.1:8000</span>. No credentials are sent.</li>
+    <li><b>Input limits.</b> URLs (≤ 2,048, http(s) only, so <span class="mono">javascript:</span> URLs cannot reach the dashboard's links), text ≤ 500, selector ≤ 1,000, comment and reason ≤ 1,000, title ≤ 500, at most 500 detections per scan and 50 rule ids per detection. Unknown fields are ignored.</li>
+    <li><b>Abuse control.</b> Rate limit and duplicate checks (Section 5.2). Feedback cannot reach the dataset without approval.</li>
+    <li><b>Container.</b> The API runs as a non-root system user.</li>
+  </ul>
+
+  <h2 id="env">6.6 Environment variables</h2>
+  <table class="grid">
+    <thead><tr><th style="width:22%">Variable</th><th style="width:14%">Required</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">ADMIN_API_KEY</td><td>Yes (for admin)</td><td>Protects the admin endpoints and dashboard. Set it in <span class="mono">backend/.env</span>. The example value <span class="mono">change-me</span> must be replaced.</td></tr>
+      <tr><td class="mono">GROQ_API_KEY</td><td>No</td><td>Enables “Explain”. Without it, <span class="mono">/api/explain</span> returns 503 and the popup shows that AI explanations are unavailable.</td></tr>
+      <tr><td class="mono">GROQ_MODEL</td><td>No</td><td>Groq model id. Default <span class="mono">openai/gpt-oss-120b</span>.</td></tr>
+      <tr><td class="mono">DATABASE_URL</td><td>Set by Compose</td><td><span class="mono">postgresql+psycopg://darkpattern:darkpattern@db:5432/darkpattern</span> inside Docker. Needed in <span class="mono">.env</span> only when running the API outside Docker. <span class="mono">postgres://</span> URLs are normalized to the psycopg driver.</td></tr>
+      <tr><td class="mono">STATIC_ROOT</td><td>Set by Compose</td><td>Where <span class="mono">/admin</span>, <span class="mono">/demo</span>, <span class="mono">/design-system</span> and the seed ruleset are read from. <span class="mono">/srv</span> in Docker; the repository root by default.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="privacy">6.7 Data privacy considerations</h2>
+  <ul>
+    <li><b>No page content leaves the browser.</b> Only flagged snippets (≤ 500 characters each), their CSS selectors, the page URL and the title are sent, and only to register a scan for feedback.</li>
+    <li><b>Anonymous identity.</b> <span class="mono">install_id</span> is a random UUID generated on first use. There are no accounts, names, emails or cookies.</li>
+    <li><b>Explicit action only.</b> Nothing is scanned or sent until the user opens the popup on a tab.</li>
+    <li><b>AI explanations</b> send only the category, the element text and the reason to Groq. The Groq key never reaches the extension.</li>
+    <li><b>What remains sensitive.</b> URLs can contain personal tokens (order ids, session parameters), and a missed-pattern report sends the text of whatever element the user clicks. A production deployment should strip query strings, define retention periods and be covered by a privacy notice. See Section 10.</li>
+  </ul>
+</section>
+
+<!-- ===================================================================== 7 -->
+<section class="chapter" id="s7">
+  <p class="eyebrow">Section 07</p>
+  <h1 id="install">Installation and setup guide</h1>
+  <p class="lead">About 10 minutes on a machine with Docker. These steps were run as written on Windows 11 with Docker Desktop on {{date}}. Commands are given for Git Bash, macOS or Linux shells. PowerShell equivalents are noted where they differ.</p>
+
+  <h2 id="prereq">7.1 Prerequisites</h2>
+  <table class="grid">
+    <thead><tr><th style="width:26%">Requirement</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Docker Desktop (or Docker Engine + Compose v2)</td><td>Runs PostgreSQL 16 and the API. Needs Docker Compose 2.24 or later, because <span class="mono">env_file</span> uses the <span class="mono">path</span>/<span class="mono">required</span> form.</td></tr>
+      <tr><td>Google Chrome</td><td>A current release, needed for Developer mode and Load unpacked. Automated QA used Playwright 1.49's Chromium. The code uses <span class="mono">color-mix()</span> and <span class="mono">checkVisibility()</span>, so use Chrome 111 or later.</td></tr>
+      <tr><td>Git</td><td>To clone the repository.</td></tr>
+      <tr><td>Free ports</td><td><b>8000</b> (API, dashboard, demo) and <b>5432</b> (PostgreSQL, published by Compose).</td></tr>
+      <tr><td>Optional</td><td>Python 3.12+ (backend tests), Node.js 18+ (e2e tests and rule checks), a Groq API key (AI explanations).</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="clone">7.2 Clone the repository</h2>
+<pre class="code">git clone https://github.com/AvTe/dark-pattern-detector.git
+cd dark-pattern-detector</pre>
+
+  <h2 id="envsetup">7.3 Configure environment variables</h2>
+<pre class="code">cp backend/.env.example backend/.env
+# PowerShell:  Copy-Item backend/.env.example backend/.env</pre>
+  <p>Open <span class="mono">backend/.env</span> and set at least:</p>
+<pre class="code">ADMIN_API_KEY=&lt;choose a long random string&gt;
+GROQ_API_KEY=            # optional: enables the "Explain" button
+GROQ_MODEL=              # optional: default openai/gpt-oss-120b</pre>
+  <p>Leave <span class="mono">DATABASE_URL</span> as it is. Docker Compose overrides it inside the container.</p>
+
+  <h2 id="start">7.4 Start the database and backend</h2>
+<pre class="code">docker compose up --build          # add -d to run in the background</pre>
+  <p>Compose starts <span class="mono">db</span> (postgres:16-alpine), waits for its health check, then builds and starts <span class="mono">api</span>. On first start the API creates the tables and seeds <b>ruleset v1 (49 rules, active)</b> and <b>112 dataset entries</b>. Check:</p>
+<pre class="code">curl http://localhost:8000/api/health
+→ {"status":"ok","db":"ok"}</pre>
+  <table class="grid">
+    <thead><tr><th style="width:36%">URL</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">http://localhost:8000/demo/</td><td>Demo store “Larkspur Supply”</td></tr>
+      <tr><td class="mono">http://localhost:8000/admin/</td><td>Admin dashboard (<span class="mono">/</span> redirects here)</td></tr>
+      <tr><td class="mono">http://localhost:8000/docs</td><td>Swagger UI (interactive API documentation)</td></tr>
+    </tbody>
+  </table>
+  <p><b>Useful commands:</b> <span class="mono">docker compose logs -f api</span> (logs), <span class="mono">docker compose stop api</span> / <span class="mono">start api</span> (offline test), <span class="mono">docker compose down</span> (stop, keep data), <span class="mono">docker compose down -v &amp;&amp; docker compose up -d --build</span> (<b>reset to a fresh database</b>: v1, no feedback, 112 seed entries).</p>
+
+  <h2 id="ext-install">7.5 Install the Chrome extension</h2>
+  <ol class="steps">
+    <li>Open <span class="mono">chrome://extensions</span>.</li>
+    <li>Turn on <b>Developer mode</b> (top right).</li>
+    <li>Click <b>Load unpacked</b> and select the repository's <span class="mono">extension/</span> folder (the folder that contains <span class="mono">manifest.json</span>).</li>
+    <li>“Dark Pattern Detector” appears with no errors. Click the puzzle-piece icon and <b>pin</b> it to the toolbar.</li>
+    <li>Open <span class="mono">http://localhost:8000/demo/</span> and click the extension icon. The status line should read <b>“Connected · Rules v1”</b> and the page should show highlights.</li>
+  </ol>
+  <p class="small muted">After editing extension files, click the reload icon on the extension card. After editing <span class="mono">demo-site/</span>, <span class="mono">backend/</span> or <span class="mono">design-system/</span>, rebuild with <span class="mono">docker compose up -d --build</span>, because the image copies these folders at build time.</p>
+
+  <h2 id="admin-access">7.6 Admin dashboard access</h2>
+  <p>Open <span class="mono">http://localhost:8000/admin/</span> and paste the <span class="mono">ADMIN_API_KEY</span> value from <span class="mono">backend/.env</span>. The top bar shows “API online · v1 active”. The theme switch (system, light, dark) is at the top right.</p>
+
+  <h2 id="nodocker">7.7 Optional: run the API without Docker</h2>
+  <p>For backend development. This path is not part of the recorded QA run. It keeps PostgreSQL in Docker and runs the API from a virtual environment:</p>
+<pre class="code">docker compose stop api          # frees port 8000 if the full stack is running
+docker compose up -d db
+cd backend
+python -m venv .venv
+.venv/Scripts/pip install -r requirements-dev.txt      # macOS/Linux: .venv/bin/pip
+# backend/.env: DATABASE_URL=postgresql+psycopg://darkpattern:darkpattern@localhost:5432/darkpattern
+.venv/Scripts/uvicorn app.main:app --reload --port 8000</pre>
+
+  <h2 id="troubleshoot">7.8 Troubleshooting</h2>
+  <table class="grid">
+    <thead><tr><th style="width:32%">Symptom</th><th>Cause and fix</th></tr></thead>
+    <tbody>
+      <tr><td>Popup says “Offline · Rules v1 (bundled)” or “(cache)”</td><td>The API is unreachable. Check <span class="mono">docker compose ps</span> and <span class="mono">curl localhost:8000/api/health</span>. Detection still works; feedback is disabled until the API is back.</td></tr>
+      <tr><td><span class="mono">Bind for 0.0.0.0:5432 failed</span> / port 8000 in use</td><td>A local PostgreSQL or another service holds the port. Stop it, or change the host-side port in <span class="mono">docker-compose.yml</span>. If you change 8000, also see the next row.</td></tr>
+      <tr><td>Backend on another host or port</td><td>Set the API URL in the popup's Settings <b>and</b> add that origin to <span class="mono">host_permissions</span> in <span class="mono">extension/manifest.json</span>, then reload the extension.</td></tr>
+      <tr><td>Admin login fails with 401</td><td>The key doesn't match <span class="mono">ADMIN_API_KEY</span>, or the variable is empty (admin disabled). Edit <span class="mono">backend/.env</span>, then run <span class="mono">docker compose up -d</span> so the container picks up the change.</td></tr>
+      <tr><td>“Explain” says AI explanations are not available</td><td><span class="mono">GROQ_API_KEY</span> is not set (503). This is optional. Set it in <span class="mono">backend/.env</span> and run <span class="mono">docker compose up -d</span>. A plain <span class="mono">restart</span> does not re-read the env file.</td></tr>
+      <tr><td>Popup shows “Can't scan this page”</td><td>Chrome blocks extensions on <span class="mono">chrome://</span> pages, the Web Store and the new-tab page. Use a normal http(s) page. For <span class="mono">file://</span> pages, enable “Allow access to file URLs” on the extension card.</td></tr>
+      <tr><td>Checkout redirects to the account page</td><td>This is intended (the forced-action demo). Create an account on that page; it is stored only in the browser's <span class="mono">localStorage</span>.</td></tr>
+      <tr><td>Demo state looks wrong (old v2, old feedback)</td><td>Reset with <span class="mono">docker compose down -v &amp;&amp; docker compose up -d --build</span>. Clear the demo cart and account with the browser's site data if needed.</td></tr>
+      <tr><td>Countdown confidence is 98%, not 99%</td><td>Expected on the first visit. The reset check needs a second visit (reload, then Rescan).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================================================================== 8 -->
+<section class="chapter" id="s8">
+  <p class="eyebrow">Section 08</p>
+  <h1 id="testing">Testing guide for the technical team</h1>
+  <p class="lead">Each test case below can be run by hand and has clear pass criteria. Expected values are from the recorded QA run. Confidence may differ by ±0.01–0.15 depending on whether a timer has been seen before (reset boost).</p>
+
+  <h2 id="test-setup">8.1 Before you start</h2>
+  <ul>
+    <li>Start from a fresh database: <span class="mono">docker compose down -v &amp;&amp; docker compose up -d --build</span>. Ruleset v1 is active and there is no feedback.</li>
+    <li>Load the extension (Section 7.5). Keep the admin dashboard open in a second tab.</li>
+    <li><b>Controlled vs external.</b> Sections 8.2–8.8 use the controlled demo store, where expected results are known exactly. Section 8.9 covers external websites, where results depend on the live site. No claim is made that any external site is deceptive.</li>
+  </ul>
+  <table class="grid">
+    <thead><tr><th style="width:44%">Demo URL</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">http://localhost:8000/demo/</td><td>Home: flash-sale countdown, stock and viewer notes, newsletter modal (after about 2.5 s) with a shaming decline</td></tr>
+      <tr><td class="mono">http://localhost:8000/demo/product.html</td><td>Product: countdown, scarcity and purchase counter, discount prompt with “Nah, I'd rather pay full price”</td></tr>
+      <tr><td class="mono">http://localhost:8000/demo/cart.html</td><td>Cart: clean subtotal and total, no fees (sets up hidden costs)</td></tr>
+      <tr><td class="mono">http://localhost:8000/demo/account-required.html</td><td>Sign-up wall with no guest option (checkout redirects here without an account)</td></tr>
+      <tr><td class="mono">http://localhost:8000/demo/checkout.html</td><td>Three steps. Fees appear only on step 3, “Review”</td></tr>
+      <tr><td class="mono">http://localhost:8000/demo/clean.html</td><td>Control page with legitimate text, including one deliberate v1 false positive</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="test-detect">8.2 Detection tests by category (ruleset v1)</h2>
+  {{tests:detect}}
+
+  <h2 id="test-ui">8.3 Popup, highlights and explanation</h2>
+  {{tests:ui}}
+
+  <h2 id="test-fp">8.4 Legitimate content and false positives</h2>
+  {{tests:fp}}
+
+  <h2 id="test-feedback">8.5 Submitting all four feedback types</h2>
+  {{tests:feedback}}
+
+  <h2 id="test-admin">8.6 Reviewing and validating feedback</h2>
+  {{tests:admin}}
+
+  <h2 id="test-rules">8.7 Generating, evaluating and activating a ruleset</h2>
+  {{tests:rules}}
+
+  <h2 id="test-offline">8.8 Offline detection, connectivity and themes</h2>
+  {{tests:offline}}
+
+  <h2 id="test-external">8.9 External website testing</h2>
+  <p>Real sites change daily, so there are no fixed expected results. Use them to judge the detector's behaviour outside the controlled demo. Report anything wrong with the feedback buttons, which also exercises the loop.</p>
+  {{tests:external}}
+
+  <h2 id="test-auto">8.10 Automated test suites</h2>
+  <table class="grid">
+    <thead><tr><th style="width:32%">Suite</th><th style="width:38%">Command</th><th>Recorded result</th></tr></thead>
+    <tbody>
+      <tr><td>Backend unit and integration (needs Compose Postgres)</td><td class="mono">cd backend &amp;&amp; python -m pytest -q</td><td>55 / 55 (docs/QA_REPORT.md)</td></tr>
+      <tr><td>Rule expectations</td><td class="mono">node extension/rules/check-rules.mjs</td><td>Positive and negative phrase checks</td></tr>
+      <tr><td>Extension e2e, submit phase</td><td class="mono">node extension.e2e.mjs --phase=submit</td><td>89 / 89 (docs/QA_REPORT.md)</td></tr>
+      <tr><td>Admin dashboard e2e</td><td class="mono">node admin.e2e.mjs --review --error-state</td><td>69 / 69 (docs/QA_REPORT.md)</td></tr>
+      <tr><td>Acceptance verify (v2 in the extension)</td><td class="mono">node extension.e2e.mjs --phase=verify --no-offline</td><td>11 / 11 (docs/QA_REPORT.md)</td></tr>
+      <tr><td>API, design, real-site timers</td><td class="mono">node api.e2e.mjs · design.e2e.mjs · timers.e2e.mjs</td><td>61 / 61 · 12 / 12 · 6 / 6 (docs/QA_REPORT.md)</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">The suites total 248 checks in the final run recorded in docs/QA_REPORT.md. The fresh-database run made for this document on {{date}} passed the submit phase (89 / 89) and all 70 admin checks (one more than the report lists). Run the e2e suites from <span class="mono">backend/tests/e2e</span> after <span class="mono">npm install</span> and <span class="mono">npx playwright install chromium</span>, against a freshly reset database and in the order shown (the full order is in <span class="mono">docs/QA_REPORT.md</span>). The suites stop and start the <span class="mono">api</span> container to test offline states, so don't run two e2e sessions against the same stack at the same time.</p>
+</section>
+
+<!-- ===================================================================== 9 -->
+<section class="chapter" id="s9">
+  <p class="eyebrow">Section 09</p>
+  <h1 id="walkthrough">Screenshots and visual walkthrough</h1>
+  <p class="lead">All screenshots come from the working application, captured by the Playwright suite with the real extension during the recorded QA run. The extension popup images are the popup page rendered in a browser tab at popup size. The content and code are the same as the toolbar popup.</p>
+  {{shots}}
+</section>
+
+<!-- ===================================================================== 10 -->
+<section class="chapter" id="s10">
+  <p class="eyebrow">Section 10</p>
+  <h1 id="limits">Limitations and future improvements</h1>
+
+  <h2 id="lim-detect">10.1 Detection limitations</h2>
+  <ul>
+    <li><b>Rule-based, English-only.</b> Detection depends on English phrasing. Paraphrases, other languages and text inside images or canvas are missed.</li>
+    <li><b>Learned rules are narrow.</b> A rule learned from a missed report matches that wording with numbers generalized. It doesn't match semantically similar sentences.</li>
+    <li><b>No ground truth about the business.</b> The extension can't know whether stock is really low or a deadline is real. Only the timer-reset check proves fakery.</li>
+    <li><b>Describing vs using.</b> Articles about dark patterns are flagged (observed: three Hidden Costs detections on a Wikipedia article about drip pricing).</li>
+    <li><b>Single-page view.</b> Prices are not compared across checkout steps, so hidden costs are inferred from fee wording and checkout context.</li>
+    <li><b>Evaluation optimism.</b> v2 is evaluated on the dataset it learned from (Section 5.6). There is no held-out test set yet.</li>
+  </ul>
+
+  <h2 id="lim-fpfn">10.2 Known false-positive and false-negative scenarios</h2>
+  <p>See the per-category table in Section 4.8. In short: <b>false positives</b> include genuine cut-offs and truthful stock notices, fees disclosed up front, articles quoting dark patterns, and membership sites. <b>False negatives</b> include visual-only patterns, unusual wording, timers drawn as images, walls inside iframes, and fees with no fee label.</p>
+
+  <h2 id="lim-compat">10.3 Browser and website compatibility</h2>
+  <ul>
+    <li><b>Chrome / Chromium only.</b> Other Chromium browsers may work but were not tested. Firefox and Safari need a port.</li>
+    <li><b>Top-level document only.</b> iframes and closed shadow roots are not scanned. Open shadow roots are not walked either.</li>
+    <li><b>No automatic re-scan.</b> Content that loads after the scan (late modals, infinite scroll) needs the <b>Rescan</b> button.</li>
+    <li><b>Restricted pages.</b> <span class="mono">chrome://</span>, the Web Store and similar pages cannot be scripted, by Chrome's design.</li>
+    <li><b>API location is fixed by the manifest.</b> A backend other than <span class="mono">localhost:8000</span> needs a <span class="mono">host_permissions</span> edit.</li>
+    <li><b>Very large pages.</b> Scanning stops at 20,000 elements or 3,000 candidates. Text beyond that is not analysed.</li>
+  </ul>
+
+  <h2 id="lim-sec">10.4 Security and privacy considerations</h2>
+  <ul>
+    <li><b>Single shared admin key.</b> There are no user accounts, roles or audit log of who approved what.</li>
+    <li><b>Public write endpoints.</b> <span class="mono">/api/scans</span> and <span class="mono">/api/feedback</span> are unauthenticated by design. They are protected by validation, rate limits and the approval gate, but an attacker could still fill history tables. The rate limit is per install id, which a client can change.</li>
+    <li><b>URLs may contain personal data.</b> Query strings are stored as sent. Production should strip them and define retention.</li>
+    <li><b>Local HTTP.</b> The demo setup uses plain HTTP on localhost. A hosted deployment needs HTTPS and a restricted CORS policy.</li>
+    <li><b>Feedback is not queued offline.</b> Feedback sent while the backend is down is not saved.</li>
+  </ul>
+
+  <h2 id="future">10.5 Future improvements and scalability</h2>
+  <table class="grid">
+    <thead><tr><th style="width:30%">Improvement</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Held-out evaluation set</td><td>Split the dataset into train and test, so v(N+1) is scored on examples it did not learn from.</td></tr>
+      <tr><td>Lightweight text classifier</td><td>TF-IDF + logistic regression trained on the validated dataset, run alongside the rules and compared in the same evaluation table.</td></tr>
+      <tr><td>AI-suggested generalized patterns</td><td>Use the LLM to propose a broader regex for each missed report. The administrator still approves each one.</td></tr>
+      <tr><td>Cross-step price tracking</td><td>Remember the cart total and compare it at payment to detect late-added costs without fee wording.</td></tr>
+      <tr><td>Automatic re-scan</td><td>A throttled <span class="mono">MutationObserver</span> while the popup is open.</td></tr>
+      <tr><td>Offline feedback queue</td><td>Store feedback locally and sync it when the backend returns.</td></tr>
+      <tr><td>Wider coverage</td><td>iframes and open shadow roots; more languages; more categories (sneak-into-basket, roach motel, disguised ads).</td></tr>
+      <tr><td>Admin hardening</td><td>Accounts with roles, an audit log of review decisions, and two-person approval for activation.</td></tr>
+      <tr><td>Hosted deployment</td><td>Managed Postgres, HTTPS and a configurable API origin, so reviewers don't need Docker. Add pagination indexes and archival of old scans for scale.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================================================================== appendices -->
+<section class="chapter" id="sA">
+  <p class="eyebrow">Appendix A</p>
+  <h1 id="appA">Requirements traceability</h1>
+  {{trace}}
+</section>
+
+<section class="chapter" id="sB">
+  <p class="eyebrow">Appendix B</p>
+  <h1 id="appB">Ruleset v1: all 49 rules</h1>
+  <p>Exported from <span class="mono">extension/rules/default.json</span> (threshold 0.50). Patterns are case-insensitive and valid in both JavaScript and Python.</p>
+  {{rules_table}}
+</section>
+
+<section class="chapter" id="sC">
+  <p class="eyebrow">Appendix C</p>
+  <h1 id="appC">Glossary</h1>
+  <table class="grid">
+    <tbody>
+      <tr><th style="width:24%">Dark pattern</th><td>An interface design that steers users into choices against their interests.</td></tr>
+      <tr><th>Rule</th><td>A regular expression with a category, weight (0–1), reason and enabled flag.</td></tr>
+      <tr><th>Ruleset</th><td>A versioned set of rules plus a threshold. Exactly one version is active.</td></tr>
+      <tr><th>Confidence</th><td>The text score from matching rules plus structural boosts, capped at 0.99.</td></tr>
+      <tr><th>Structural boost</th><td>Extra confidence from page evidence: a ticking or reset timer, a decline control, checkout context, or no guest option.</td></tr>
+      <tr><th>Soft flag</th><td>A non-blocking validation signal stored with feedback for the reviewer.</td></tr>
+      <tr><th>Consensus</th><td>The number of feedback records with the same normalized text and type.</td></tr>
+      <tr><th>Dataset entry</th><td>A labeled text (one of the five categories, or <span class="mono">none</span>) from the seed or from approved feedback.</td></tr>
+      <tr><th>Precision / Recall / F1</th><td>TP/(TP+FP); TP/(TP+FN); their harmonic mean. Macro means the average over the five categories.</td></tr>
+      <tr><th>Install id</th><td>A random anonymous UUID that identifies one extension installation, used for rate limits and duplicate checks.</td></tr>
+      <tr><th>MV3</th><td>Chrome Extension Manifest Version 3.</td></tr>
+    </tbody>
+  </table>
+</section>

@@ -1,7 +1,7 @@
 [
   {
-    "id": "34ddca21-8e49-4bc9-b836-56e9c166baab",
-    "detection_id": "b94fe864-cd74-461c-a379-9aa6a94f6961",
+    "id": "1e918f0e-009b-448f-b9d2-d4bba50285fc",
+    "detection_id": "47f5e53c-05cc-418b-9418-e6c25c260941",
     "type": "incorrect",
     "category": "fake_urgency",
     "suggested_category": null,
@@ -10,7 +10,107 @@
     "text": "Order within 2 hours for same-day dispatch",
     "selector": "body > main > div > div > section:nth-of-type(2) > p:nth-of-type(1)",
     "comment": null,
-    "install_id": "abfe4d68-9b30-4f6c-a58b-d7201116367a",
+    "install_id": "154fc170-83d3-4f5b-b2d4-1f439c7e7f78",
+    "ruleset_version": 1,
+    "status": "pending",
+    "validation": {
+      "detection_exists": true,
+      "text_matches_detection": true,
+      "consensus": 2
+    },
+    "admin_label": null,
+    "admin_note": null,
+    "reviewed_at": null,
+    "created_at": "2026-12-02T04:15:51.396243+00:00",
+    "consensus": 2
+  },
+  {
+    "id": "0660ded2-08d1-475b-b75d-e718f3d4442c",
+    "detection_id": null,
+    "type": "missed",
+    "category": null,
+    "suggested_category": "hidden_costs",
+    "url": "http://localhost:8000/demo/checkout.html",
+    "domain": "localhost",
+    "text": "Payment processing surcharge",
+    "selector": "#summary > div:nth-of-type(2) > div:nth-of-type(6) > span:nth-of-type(1)",
+    "comment": "QA: v1 misses this wording",
+    "install_id": "154fc170-83d3-4f5b-b2d4-1f439c7e7f78",
+    "ruleset_version": 1,
+    "status": "pending",
+    "validation": {
+      "detection_exists": false,
+      "text_matches_detection": null,
+      "consensus": 2
+    },
+    "admin_label": null,
+    "admin_note": null,
+    "reviewed_at": null,
+    "created_at": "2026-12-02T04:15:49.207936+00:00",
+    "consensus": 2
+  },
+  {
+    "id": "2bd30de8-7cab-40e7-a6cd-4ec66e98fd27",
+    "detection_id": null,
+    "type": "missed",
+    "category": null,
+    "suggested_category": "confirmshaming",
+    "url": "http://localhost:8000/demo/product.html",
+    "domain": "localhost",
+    "text": "Nah, I'd rather pay full price",
+    "selector": "#offer-decline",
+    "comment": "QA: v1 misses this wording",
+    "install_id": "154fc170-83d3-4f5b-b2d4-1f439c7e7f78",
+    "ruleset_version": 1,
+    "status": "pending",
+    "validation": {
+      "detection_exists": false,
+      "text_matches_detection": null,
+      "consensus": 2
+    },
+    "admin_label": null,
+    "admin_note": null,
+    "reviewed_at": null,
+    "created_at": "2026-12-02T04:15:46.153064+00:00",
+    "consensus": 2
+  },
+  {
+    "id": "c1baf94f-2c8e-487f-ad82-ee54964791c1",
+    "detection_id": null,
+    "type": "missed",
+    "category": null,
+    "suggested_category": "scarcity",
+    "url": "http://localhost:8000/demo/index.html",
+    "domain": "localhost",
+    "text": "Almost gone — grab yours before it's too late",
+    "selector": "#product-grid > article:nth-of-type(6) > p:nth-of-type(2) > span",
+    "comment": "QA: v1 misses this wording",
+    "install_id": "154fc170-83d3-4f5b-b2d4-1f439c7e7f78",
+    "ruleset_version": 1,
+    "status": "pending",
+    "validation": {
+      "detection_exists": false,
+      "text_matches_detection": null,
+      "consensus": 2
+    },
+    "admin_label": null,
+    "admin_note": null,
+    "reviewed_at": null,
+    "created_at": "2026-12-02T04:15:39.662172+00:00",
+    "consensus": 2
+  },
+  {
+    "id": "c0fccc82-6c8b-445f-af78-fa325d3a41d3",
+    "detection_id": "80fee3ff-ea0c-4e72-b788-1716b32c8217",
+    "type": "incorrect",
+    "category": "fake_urgency",
+    "suggested_category": null,
+    "url": "http://localhost:8000/demo/clean.html",
+    "domain": "localhost",
+    "text": "Order within 2 hours for same-day dispatch",
+    "selector": "body > main > div > div > section:nth-of-type(2) > p:nth-of-type(1)",
+    "comment": null,
+    "install_id": "212cbf10-a287-411b-a55c-4a2259316b02",
     "ruleset_version": 1,
     "status": "pending",
     "validation": {
@@ -21,11 +121,11 @@
     "admin_label": null,
     "admin_note": null,
     "reviewed_at": null,
-    "created_at": "2026-12-01T19:28:39.551432+00:00",
-    "consensus": 1
+    "created_at": "2026-12-02T04:15:24.676014+00:00",
+    "consensus": 2
   },
   {
-    "id": "3aa50113-82d7-407e-ad3b-96de2c7d4956",
+    "id": "1b84723a-d5b8-4425-9448-9dc513f4fba9",
     "detection_id": null,
     "type": "missed",
     "category": null,
@@ -35,7 +135,7 @@
     "text": "Payment processing surcharge",
     "selector": "#summary > div:nth-of-type(2) > div:nth-of-type(6) > span:nth-of-type(1)",
     "comment": "QA: v1 misses this wording",
-    "install_id": "abfe4d68-9b30-4f6c-a58b-d7201116367a",
+    "install_id": "212cbf10-a287-411b-a55c-4a2259316b02",
     "ruleset_version": 1,
     "status": "pending",
     "validation": {
@@ -46,11 +146,11 @@
     "admin_label": null,
     "admin_note": null,
     "reviewed_at": null,
-    "created_at": "2026-12-01T19:28:37.455577+00:00",
-    "consensus": 1
+    "created_at": "2026-12-02T04:15:21.893416+00:00",
+    "consensus": 2
   },
   {
-    "id": "19212a67-b716-4608-845e-23470623bc51",
+    "id": "e89f452f-8659-4872-9ec0-b2dde0a6c0b3",
     "detection_id": null,
     "type": "missed",
     "category": null,
@@ -60,7 +160,7 @@
     "text": "Nah, I'd rather pay full price",
     "selector": "#offer-decline",
     "comment": "QA: v1 misses this wording",
-    "install_id": "abfe4d68-9b30-4f6c-a58b-d7201116367a",
+    "install_id": "212cbf10-a287-411b-a55c-4a2259316b02",
     "ruleset_version": 1,
     "status": "pending",
     "validation": {
@@ -71,11 +171,11 @@
     "admin_label": null,
     "admin_note": null,
     "reviewed_at": null,
-    "created_at": "2026-12-01T19:28:34.815565+00:00",
-    "consensus": 1
+    "created_at": "2026-12-02T04:15:18.922577+00:00",
+    "consensus": 2
   },
   {
-    "id": "7663653e-8521-446f-8859-3af53e971ad2",
+    "id": "e52b8803-5fd0-4aa5-8aa2-6ec1ae682cd0",
     "detection_id": null,
     "type": "missed",
     "category": null,
@@ -85,7 +185,7 @@
     "text": "Almost gone — grab yours before it's too late",
     "selector": "#product-grid > article:nth-of-type(6) > p:nth-of-type(2) > span",
     "comment": "QA: v1 misses this wording",
-    "install_id": "abfe4d68-9b30-4f6c-a58b-d7201116367a",
+    "install_id": "212cbf10-a287-411b-a55c-4a2259316b02",
     "ruleset_version": 1,
     "status": "pending",
     "validation": {
@@ -96,7 +196,7 @@
     "admin_label": null,
     "admin_note": null,
     "reviewed_at": null,
-    "created_at": "2026-12-01T19:28:28.259461+00:00",
-    "consensus": 1
+    "created_at": "2026-12-02T04:15:12.570701+00:00",
+    "consensus": 2
   }
 ]

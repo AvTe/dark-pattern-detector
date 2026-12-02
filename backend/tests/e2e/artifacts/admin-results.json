@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-01T19:31:31.837Z",
+  "when": "2026-12-02T04:18:36.198Z",
   "results": [
     {
       "id": "C1a",
@@ -29,25 +29,25 @@
       "id": "C2a",
       "name": "overview KPIs match /api/admin/stats",
       "ok": true,
-      "detail": "{\"ui\":{\"scans\":\"22\",\"detections\":\"45\",\"pending\":\"7\",\"dataset\":\"112\",\"active\":\"v1\"},\"api\":{\"scans\":22,\"detections\":45,\"feedback\":7,\"pending\":7,\"approved\":0,\"rejected\":0,\"dataset\":112,\"active\":1}}"
+      "detail": "{\"ui\":{\"scans\":\"39\",\"detections\":\"85\",\"pending\":\"14\",\"dataset\":\"112\",\"active\":\"v1\"},\"api\":{\"scans\":39,\"detections\":85,\"feedback\":14,\"pending\":14,\"approved\":0,\"rejected\":0,\"dataset\":112,\"active\":1}}"
     },
     {
       "id": "C2b",
       "name": "API stats match Postgres row counts",
       "ok": true,
-      "detail": "db=22,45,7,112 api={\"scans\":22,\"detections\":45,\"feedback\":7,\"pending\":7,\"approved\":0,\"rejected\":0,\"dataset\":112}"
+      "detail": "db=39,85,14,112 api={\"scans\":39,\"detections\":85,\"feedback\":14,\"pending\":14,\"approved\":0,\"rejected\":0,\"dataset\":112}"
     },
     {
       "id": "C2c",
       "name": "detections_by_category sums to total detections",
       "ok": true,
-      "detail": "45 vs 45"
+      "detail": "85 vs 85"
     },
     {
       "id": "C2d",
       "name": "feedback_by_day has 14 real days and sums <= total feedback",
       "ok": true,
-      "detail": "days=14 sum=7 total=7"
+      "detail": "days=14 sum=14 total=14"
     },
     {
       "id": "C3",
@@ -101,7 +101,7 @@
       "id": "C4a",
       "name": "history pager total == API total",
       "ok": true,
-      "detail": "1–20 of 22 vs 22"
+      "detail": "1–20 of 39 vs 39"
     },
     {
       "id": "C4b",
@@ -113,13 +113,13 @@
       "id": "C4c",
       "name": "history next page",
       "ok": true,
-      "detail": "21–22 of 22"
+      "detail": "21–39 of 39"
     },
     {
       "id": "C4d",
       "name": "history domain filter",
       "ok": true,
-      "detail": "ui=[\"example.com\"] api=1"
+      "detail": "ui=[\"example.com\",\"example.com\"] api=2"
     },
     {
       "id": "C4e",
@@ -129,9 +129,9 @@
     },
     {
       "id": "C5a",
-      "name": "feedback status filter 'Pending' total == API (7)",
+      "name": "feedback status filter 'Pending' total == API (14)",
       "ok": true,
-      "detail": "1–7 of 7"
+      "detail": "1–14 of 14"
     },
     {
       "id": "C5a",
@@ -147,27 +147,27 @@
     },
     {
       "id": "C5a",
-      "name": "feedback status filter 'All' total == API (7)",
+      "name": "feedback status filter 'All' total == API (14)",
       "ok": true,
-      "detail": "1–7 of 7"
+      "detail": "1–14 of 14"
     },
     {
       "id": "C5b",
       "name": "feedback type filter (Missed pattern)",
       "ok": true,
-      "detail": "[\"Missed pattern\",\"Missed pattern\",\"Missed pattern\"]"
+      "detail": "[\"Missed pattern\",\"Missed pattern\",\"Missed pattern\",\"Missed pattern\",\"Missed pattern\",\"Missed pattern\"]"
     },
     {
       "id": "C5c",
       "name": "feedback category filter (Forced Action)",
       "ok": true,
-      "detail": "[\"Forced Action\"] api=1"
+      "detail": "[\"Forced Action\",\"Forced Action\"] api=2"
     },
     {
       "id": "C5d",
       "name": "feedback drawer shows text, type, url, checks, label select, approve/reject",
       "ok": true,
-      "detail": "Feedback | Pending | Order within 2 hours for same-day dispatch | Type | Incorrect | Detected as | Fake Urgency | Suggested | — | Page | http://localhost:8000/demo/clean.html | Selector | body > main > div > div > section:nth-of-type(2) > p:nth-of-type(1) | User comment | — | Consensus | 1 matching report(s) | Ruleset | v1 | Received | 2 "
+      "detail": "Feedback | Pending | Order within 2 hours for same-day dispatch | Type | Incorrect | Detected as | Fake Urgency | Suggested | — | Page | http://localhost:8000/demo/clean.html | Selector | body > main > div > div > section:nth-of-type(2) > p:nth-of-type(1) | User comment | — | Consensus | 2 matching report(s) | Ruleset | v1 | Received | 2 "
     },
     {
       "id": "C5e",
@@ -246,6 +246,12 @@
       "name": "reject in UI",
       "ok": true,
       "detail": "Feedback rejected. It won't be used for training."
+    },
+    {
+      "id": "D6e",
+      "name": "approving a 2nd report with identical text+label succeeds without duplicating the dataset entry",
+      "ok": true,
+      "detail": "200 {\"id\":\"c0fccc82-6c8b-445f-af78-fa325d3a41d3\",\"detection_id\":\"80fee3ff-ea0c-4e72-b788-1716b32c8217\",\"type\":\"incorrect\",\"category\":\"fake_urgency\",\"sugge dataset 117->117"
     },
     {
       "id": "D6d",
@@ -419,17 +425,17 @@
   "metrics": {
     "overview": {
       "ui": {
-        "scans": "22",
-        "detections": "45",
-        "pending": "7",
+        "scans": "39",
+        "detections": "85",
+        "pending": "14",
         "dataset": "112",
         "active": "v1"
       },
       "api": {
-        "scans": 22,
-        "detections": 45,
-        "feedback": 7,
-        "pending": 7,
+        "scans": 39,
+        "detections": 85,
+        "feedback": 14,
+        "pending": 14,
         "approved": 0,
         "rejected": 0,
         "dataset": 112
@@ -493,14 +499,14 @@
         "Added rule confirmshaming.learned_70de007c (Confirmshaming) learned from validated user feedback to catch “Nah, I'd rather pay full price”, which no existing rule detected.",
         "Added rule hidden_costs.learned_43357344 (Hidden Costs) learned from validated user feedback to catch “Payment processing surcharge”, which no existing rule detected."
       ],
-      "created_at": "2026-12-01T19:30:53.471103+00:00",
+      "created_at": "2026-12-02T04:18:01.321778+00:00",
       "latest_evaluation": {
         "id": 1,
         "dataset_size": 117,
         "precision": 0.9889,
         "recall": 1,
         "f1": 0.9943,
-        "created_at": "2026-12-01T19:30:53.483101+00:00"
+        "created_at": "2026-12-02T04:18:01.331873+00:00"
       }
     },
     "activeBefore": {
@@ -513,14 +519,14 @@
       "changelog": [
         "Initial ruleset v1 loaded from extension/rules/default.json."
       ],
-      "created_at": "2026-12-01T19:27:19.988505+00:00",
+      "created_at": "2026-12-02T04:13:56.803624+00:00",
       "latest_evaluation": {
         "id": 2,
         "dataset_size": 117,
         "precision": 0.975,
         "recall": 0.9043,
         "f1": 0.9378,
-        "created_at": "2026-12-01T19:30:53.494712+00:00"
+        "created_at": "2026-12-02T04:18:01.340479+00:00"
       }
     },
     "versionsAfter": [
@@ -535,7 +541,7 @@
           "precision": 0.9889,
           "recall": 1,
           "f1": 0.9943,
-          "created_at": "2026-12-01T19:30:55.042524+00:00"
+          "created_at": "2026-12-02T04:18:02.610876+00:00"
         }
       },
       {
@@ -549,7 +555,7 @@
           "precision": 0.975,
           "recall": 0.9043,
           "f1": 0.9378,
-          "created_at": "2026-12-01T19:30:53.494712+00:00"
+          "created_at": "2026-12-02T04:18:01.340479+00:00"
         }
       }
     ],
