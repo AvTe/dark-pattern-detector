@@ -156,4 +156,13 @@ More screenshots are in [docs/screenshots/](docs/screenshots/).
 
 ## Demo video
 
-_Link to be added._
+**[Watch the demo video (Google Drive)](https://drive.google.com/file/d/1AZv1GNppy0jKr-Q2094dq2MhDmmDcMVG/view?usp=sharing)**
+
+It walks through the full acceptance workflow:
+1. Detection and highlights on the demo store.
+2. Explanations.
+3. Feedback.
+4. Admin validation.
+5. Building and activating ruleset v2.
+6. The improved detection in the extension.
+7. A real website (Meesho).
